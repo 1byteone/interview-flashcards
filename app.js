@@ -399,6 +399,10 @@ function navigateTo(page, questionId = null) {
     window.location.hash = '#stats';
   } else if (page === 'questions') {
     window.location.hash = '#questions';
+  } else if (page === 'practice') {
+    window.location.hash = '#practice';
+  } else if (page === 'practice-result') {
+    window.location.hash = '#practice-result';
   } else {
     window.location.hash = '';
   }
