@@ -1138,5 +1138,6 @@ function updateNav() {
 
 document.addEventListener('DOMContentLoaded', () => {
   loadState();
-  render();
+  handleHashChange();
+  window.addEventListener('hashchange', handleHashChange);
 });
