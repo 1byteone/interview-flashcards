@@ -178,6 +178,126 @@ const BANK = [
     answer: '平均 O(n log n)，最坏 O(n²)（已排序 + 首元素作 pivot）。优化：1) 随机 pivot 或三数取中 2) 小数组切换插入排序（< 10 元素）3) 三路快排处理重复元素多的情况 4) 尾递归优化减少栈深度。空间复杂度 O(log n)（递归栈）。不稳定排序。',
     choices: ['平均时间复杂度 O(n²)', '空间复杂度 O(n)', '三数取中可避免最坏情况', '是稳定排序'],
     correct: 2
+  },
+  {
+    id: 'j21',
+    topic: '设计模式',
+    difficulty: '中等',
+    question: '手写双重检查锁定（DCL）单例模式',
+    answer: 'volatile 防指令重排 + 双重检查 + 私有构造',
+    type: 'code',
+    codeHint: '// volatile 防指令重排\n// 第一次检查 null 才加锁\n// 第二次检查防止重复创建',
+    referenceSolution: 'public class Singleton {\n  private static volatile Singleton instance;\n  private Singleton() {}\n  public static Singleton getInstance() {\n    if (instance == null) {\n      synchronized (Singleton.class) {\n        if (instance == null) {\n          instance = new Singleton();\n        }\n      }\n    }\n    return instance;\n  }\n}'
+  },
+  {
+    id: 'j22',
+    topic: '集合框架',
+    difficulty: '中等',
+    question: '手写 LRU 缓存（基于 LinkedHashMap）',
+    answer: '继承 LinkedHashMap + removeEldestEntry + capacity',
+    type: 'code',
+    codeHint: '// LinkedHashMap 的 accessOrder=true\n// 重写 removeEldestEntry\n// capacity 固定',
+    referenceSolution: 'public class LRUCache<K, V> extends LinkedHashMap<K, V> {\n  private final int capacity;\n  public LRUCache(int capacity) {\n    super(capacity, 0.75f, true);\n    this.capacity = capacity;\n  }\n  @Override\n  protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {\n    return size() > capacity;\n  }\n}'
+  },
+  {
+    id: 'j23',
+    topic: '并发编程',
+    difficulty: '中等',
+    question: '手写生产者-消费者（wait/notify 实现）',
+    answer: 'synchronized + wait/notify + 队列容量判断',
+    type: 'code',
+    codeHint: '// synchronized 锁同一对象\n// 队列满时 wait，空时 notify\n// 生产者和消费者各一线程',
+    referenceSolution: 'public class ProducerConsumer {\n  private final Queue<Integer> queue = new LinkedList<>();\n  private final int MAX = 5;\n  public void produce() throws InterruptedException {\n    synchronized (queue) {\n      while (queue.size() == MAX) queue.wait();\n      queue.add(1);\n      queue.notifyAll();\n    }\n  }\n  public void consume() throws InterruptedException {\n    synchronized (queue) {\n      while (queue.isEmpty()) queue.wait();\n      queue.poll();\n      queue.notifyAll();\n    }\n  }\n}'
+  },
+  {
+    id: 'j24',
+    topic: '算法',
+    difficulty: '中等',
+    question: '手写二叉树层序遍历（BFS）',
+    answer: 'Queue + while 循环 + 逐层输出',
+    type: 'code',
+    codeHint: '// 用 Queue\n// while queue 非空\n// 每轮 poll + offer left/right',
+    referenceSolution: 'public List<List<Integer>> levelOrder(TreeNode root) {\n  List<List<Integer>> result = new ArrayList<>();\n  if (root == null) return result;\n  Queue<TreeNode> queue = new LinkedList<>();\n  queue.offer(root);\n  while (!queue.isEmpty()) {\n    int size = queue.size();\n    List<Integer> level = new ArrayList<>();\n    for (int i = 0; i < size; i++) {\n      TreeNode node = queue.poll();\n      level.add(node.val);\n      if (node.left != null) queue.offer(node.left);\n      if (node.right != null) queue.offer(node.right);\n    }\n    result.add(level);\n  }\n  return result;\n}'
+  },
+  {
+    id: 'j25',
+    topic: '算法',
+    difficulty: '简单',
+    question: '手写反转链表（迭代法）',
+    answer: '三指针 prev/curr/next + while 循环',
+    type: 'code',
+    codeHint: '// prev=null, curr=head\n// 每轮存 next、反转指向、prev/curr 前移\n// 返回 prev',
+    referenceSolution: 'public ListNode reverseList(ListNode head) {\n  ListNode prev = null;\n  ListNode curr = head;\n  while (curr != null) {\n    ListNode next = curr.next;\n    curr.next = prev;\n    prev = curr;\n    curr = next;\n  }\n  return prev;\n}'
+  },
+  {
+    id: 'j26',
+    topic: '算法',
+    difficulty: '中等',
+    question: '手写快速排序',
+    answer: 'partition + 递归 + pivot 分区',
+    type: 'code',
+    codeHint: '// partition 返回 pivot 索引\n// 左递归 < 右递归\n// 选取最右为 pivot',
+    referenceSolution: 'public void quickSort(int[] arr, int low, int high) {\n  if (low < high) {\n    int p = partition(arr, low, high);\n    quickSort(arr, low, p - 1);\n    quickSort(arr, p + 1, high);\n  }\n}\nprivate int partition(int[] arr, int low, int high) {\n  int pivot = arr[high];\n  int i = low - 1;\n  for (int j = low; j < high; j++) {\n    if (arr[j] < pivot) {\n      i++;\n      int t = arr[i]; arr[i] = arr[j]; arr[j] = t;\n    }\n  }\n  int t = arr[i+1]; arr[i+1] = arr[high]; arr[high] = t;\n  return i + 1;\n}'
+  },
+  {
+    id: 'j27',
+    topic: 'Java 基础',
+    difficulty: '简单',
+    question: '手写 String 反转（不使用 reverse()）',
+    answer: 'char 数组 + 双指针交换',
+    type: 'code',
+    codeHint: '// toCharArray\n// 双指针从两端往中间走\n// 交换后 new String',
+    referenceSolution: 'public String reverse(String s) {\n  char[] chars = s.toCharArray();\n  int l = 0, r = chars.length - 1;\n  while (l < r) {\n    char t = chars[l]; chars[l] = chars[r]; chars[r] = t;\n    l++; r--;\n  }\n  return new String(chars);\n}'
+  },
+  {
+    id: 'j28',
+    topic: 'OOP',
+    difficulty: '中等',
+    question: '手写一个简单的建造者模式（Builder）',
+    answer: '静态内部类 Builder + 链式调用 + build() 方法',
+    type: 'code',
+    codeHint: '// 静态内部类 Builder\n// 每个字段返回 this\n// build() 返回外层对象',
+    referenceSolution: 'public class User {\n  private String name;\n  private int age;\n  private User(Builder b) { this.name = b.name; this.age = b.age; }\n  public static class Builder {\n    private String name;\n    private int age;\n    public Builder name(String n) { this.name = n; return this; }\n    public Builder age(int a) { this.age = a; return this; }\n    public User build() { return new User(this); }\n  }\n}'
+  },
+  {
+    id: 'j29',
+    topic: 'OOP',
+    difficulty: '中等',
+    question: '手写策略模式（支付方式选择）',
+    answer: 'Strategy 接口 + 多个实现 + Context 持有策略',
+    type: 'code',
+    codeHint: '// PaymentStrategy 接口\n// Alipay/WechatPay 实现\n// Context.setStrategy + pay',
+    referenceSolution: 'interface PaymentStrategy { void pay(double amount); }\nclass Alipay implements PaymentStrategy {\n  public void pay(double amount) { System.out.println("Alipay: " + amount); }\n}\nclass WechatPay implements PaymentStrategy {\n  public void pay(double amount) { System.out.println("Wechat: " + amount); }\n}\nclass PaymentContext {\n  private PaymentStrategy strategy;\n  public void setStrategy(PaymentStrategy s) { this.strategy = s; }\n  public void pay(double amount) { strategy.pay(amount); }\n}'
+  },
+  {
+    id: 'j30',
+    topic: '集合框架',
+    difficulty: '中等',
+    question: '手写二分查找',
+    answer: '双指针 low/high + mid + 比较',
+    type: 'code',
+    codeHint: '// low=0, high=len-1\n// mid = (low+high)/2\n// 等于返回 mid，大于找左，小于找右',
+    referenceSolution: 'public int binarySearch(int[] arr, int target) {\n  int low = 0, high = arr.length - 1;\n  while (low <= high) {\n    int mid = low + (high - low) / 2;\n    if (arr[mid] == target) return mid;\n    else if (arr[mid] < target) low = mid + 1;\n    else high = mid - 1;\n  }\n  return -1;\n}'
+  },
+  {
+    id: 'j31',
+    topic: '并发编程',
+    difficulty: '困难',
+    question: '手写线程安全的单例（枚举方式）',
+    answer: 'enum 天然序列化安全 + 单元素枚举 + 私有方法',
+    type: 'code',
+    codeHint: '// enum 天然线程安全\n// 单元素即单例\n// 可加方法',
+    referenceSolution: 'public enum Singleton {\n  INSTANCE;\n  private int count = 0;\n  public synchronized int increment() {\n    return ++count;\n  }\n  public static Singleton getInstance() {\n    return INSTANCE;\n  }\n}'
+  },
+  {
+    id: 'j32',
+    topic: 'Spring',
+    difficulty: '中等',
+    question: '描述 Spring Bean 生命周期并标注关键回调',
+    answer: '实例化→属性注入→Aware→BeanPostProcessor 前→初始化→BeanPostProcessor 后→使用→销毁',
+    type: 'code',
+    codeHint: '// 实例化(构造器) → 属性注入(setter) → BeanNameAware/BeanFactoryAware\n→ BeanPostProcessor.postProcessBeforeInitialization\n→ @PostConstruct/InitializingBean.afterPropertiesSet/init-method\n→ BeanPostProcessor.postProcessAfterInitialization\n→ 使用 → @PreDestroy/DisposableBean.destroyMethod',
+    referenceSolution: '@Component\npublic class MyBean implements BeanNameAware, InitializingBean, DisposableBean {\n  private String name;\n  public MyBean() { System.out.println("1. 实例化"); }\n  public void setBeanName(String name) { this.name = name; System.out.println("3. Aware 注入"); }\n  @PostConstruct\n  public void init() { System.out.println("5. @PostConstruct"); }\n  public void afterPropertiesSet() { System.out.println("6. afterPropertiesSet"); }\n  @PreDestroy\n  public void cleanup() { System.out.println("8. @PreDestroy"); }\n}'
   }
 ];
 
@@ -196,7 +316,9 @@ const state = {
   practiceIndex: 0,
   practiceWrong: [],
   practiceFinished: false,
-  practiceSettings: { count: 10, topic: 'all', difficulty: 'all' }
+  practiceSettings: { count: 10, topic: 'all', difficulty: 'all' },
+  wrongHistory: {},
+  wrongPracticeMode: false
 };
 
 function loadState() {
@@ -205,6 +327,7 @@ function loadState() {
     state.bookmarkedIds = new Set(saved.bookmarkedIds || []);
     state.completedIds = new Set(saved.completedIds || []);
     if (saved.practiceWrong) state.practiceWrong = saved.practiceWrong;
+    if (saved.wrongHistory) state.wrongHistory = saved.wrongHistory;
   } catch (e) { console.error('loadState failed', e); }
 }
 
@@ -213,9 +336,33 @@ function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       bookmarkedIds: [...state.bookmarkedIds],
       completedIds: [...state.completedIds],
-      practiceWrong: state.practiceWrong
+      practiceWrong: state.practiceWrong,
+      wrongHistory: state.wrongHistory
     }));
   } catch (e) { console.error('saveState failed', e); }
+}
+
+function recordWrong(questionId, chosenIndex) {
+  if (!state.wrongHistory[questionId]) state.wrongHistory[questionId] = { count: 0, lastChosen: null, lastAt: 0 };
+  state.wrongHistory[questionId].count++;
+  state.wrongHistory[questionId].lastChosen = chosenIndex;
+  state.wrongHistory[questionId].lastAt = Date.now();
+  saveState();
+}
+
+function getWrongQuestions() {
+  const wrongIds = Object.keys(state.wrongHistory).filter(id => state.wrongHistory[id] && state.wrongHistory[id].count > 0);
+  return BANK.filter(q => wrongIds.includes(q.id));
+}
+
+function clearWrongHistory(questionId) {
+  if (questionId) {
+    delete state.wrongHistory[questionId];
+  } else {
+    state.wrongHistory = {};
+  }
+  saveState();
+  render();
 }
 
 function getFilteredQuestions() {
@@ -246,6 +393,8 @@ function navigateTo(page, questionId = null) {
     window.location.hash = `#question/${questionId}`;
   } else if (page === 'bookmarks') {
     window.location.hash = '#bookmarks';
+  } else if (page === 'wrong-book') {
+    window.location.hash = '#wrong-book';
   } else if (page === 'stats') {
     window.location.hash = '#stats';
   } else if (page === 'questions') {
@@ -271,6 +420,10 @@ function handleHashChange() {
     }
   } else if (hash === 'bookmarks') {
     state.page = 'bookmarks';
+    render();
+    window.scrollTo(0, 0);
+  } else if (hash === 'wrong-book') {
+    state.page = 'wrong-book';
     render();
     window.scrollTo(0, 0);
   } else if (hash === 'stats') {
@@ -317,6 +470,16 @@ function toggleAnswer() {
     ans.style.display = state.showAnswer ? 'block' : 'none';
     const btn = document.getElementById('toggle-answer-btn');
     if (btn) btn.textContent = state.showAnswer ? '隐藏答案' : '显示答案';
+  }
+}
+
+function toggleCodeAnswer() {
+  const ans = document.getElementById('answer-text');
+  if (ans) {
+    const isHidden = ans.style.display === 'none';
+    ans.style.display = isHidden ? 'block' : 'none';
+    const btn = document.getElementById('toggle-answer-btn');
+    if (btn) btn.textContent = isHidden ? '隐藏参考答案' : '显示参考答案';
   }
 }
 
@@ -385,6 +548,7 @@ function renderQuestionCard(q) {
 }
 
 function renderQuestionDetail(q) {
+  const isCode = q.type === 'code';
   const isCompleted = state.completedIds.has(q.id);
   const isBookmarked = state.bookmarkedIds.has(q.id);
   const difficultyColor = getDifficultyColor(q.difficulty);
@@ -401,15 +565,32 @@ function renderQuestionDetail(q) {
       <div class="detail-meta">
         <span class="topic-tag">${q.topic}</span>
         <span class="difficulty-badge" style="background: ${difficultyColor}15; color: ${difficultyColor}; border: 1px solid ${difficultyColor}30;">${q.difficulty}</span>
+        ${isCode ? '<span class="topic-tag" style="background: var(--color-accent-amber)20; color: var(--color-ink);">代码题</span>' : ''}
       </div>
     </div>
     <div class="detail-body">
       <h1 class="detail-question">${q.question}</h1>
       <div class="tags-row">${q.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      ${isCode ? `
+      <div class="code-detail">
+        <div class="code-hint">
+          <div class="code-hint-label">提示</div>
+          <pre class="code-block">${q.codeHint}</pre>
+        </div>
+        <button id="toggle-answer-btn" class="answer-toggle-btn" onclick="toggleCodeAnswer()">显示参考答案</button>
+        <div id="answer-text" class="answer-box" style="display: none;">
+          <div class="code-hint-label" style="margin-top: var(--space-md);">参考答案</div>
+          <pre class="code-block reference">${q.referenceSolution}</pre>
+          <div class="code-hint-label" style="margin-top: var(--space-md);">评分要点</div>
+          <div class="answer-content">${q.answer}</div>
+        </div>
+      </div>
+      ` : `
       <button id="toggle-answer-btn" class="answer-toggle-btn" onclick="toggleAnswer()">显示答案</button>
       <div id="answer-text" class="answer-box" style="display: none;">
         <div class="answer-content">${q.answer}</div>
       </div>
+      `}
     </div>
     <div class="detail-footer">
       <div class="nav-buttons">
@@ -579,6 +760,64 @@ function renderBookmarks() {
   </div>`;
 }
 
+function renderWrongBook() {
+  const wrongQs = getWrongQuestions();
+  const wrongCount = Object.keys(state.wrongHistory).filter(id => state.wrongHistory[id] && state.wrongHistory[id].count > 0).length;
+  return `<div class="bookmarks-page">
+    <div class="questions-header">
+      <h1 class="page-title">错题本</h1>
+      <div class="header-actions">
+        ${wrongCount > 0 ? `<button class="primary-btn" onclick="startWrongPractice()">
+          定向训练
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>` : ''}
+        <button class="back-btn" onclick="navigateTo('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          返回首页
+        </button>
+      </div>
+    </div>
+    ${wrongCount === 0 ? '<div class="empty-state">还没有错题记录。做完一次自测后会自动收集错题到此处。</div>' : `
+    <div class="wrong-stats">
+      <div class="mini-stat"><div class="mini-stat-value">${wrongCount}</div><div class="mini-stat-label">错题种类</div></div>
+      <div class="mini-stat"><div class="mini-stat-value">${Object.values(state.wrongHistory).reduce((a, w) => a + (w ? w.count : 0), 0)}</div><div class="mini-stat-label">累计错次</div></div>
+      <div class="mini-stat"><div class="mini-stat-value">${wrongQs.filter(q => state.completedIds.has(q.id)).length}</div><div class="mini-stat-label">已攻克</div></div>
+    </div>
+    <div class="questions-grid">
+      ${wrongQs.map(q => {
+        const w = state.wrongHistory[q.id] || { count: 0 };
+        return `<article class="question-card wrong-card" onclick="navigateTo('question', '${q.id}')" data-id="${q.id}">
+          <div class="card-header">
+            <span class="topic-tag">${q.topic}</span>
+            <span class="wrong-count-badge">错 ${w.count} 次</span>
+          </div>
+          <h3 class="question-title">${q.question}</h3>
+          <div class="card-footer">
+            <div class="tags">${q.type === 'code' ? '<span class="tag" style="background: var(--color-accent-amber)20;">代码题</span>' : ''}</div>
+            <button class="secondary-btn small" onclick="clearWrongHistory('${q.id}'); event.stopPropagation();">移除</button>
+          </div>
+        </article>`;
+      }).join('')}
+    </div>
+    <div class="stats-actions">
+      <button class="secondary-btn" onclick="if(confirm('确定清空所有错题记录吗？')) clearWrongHistory()">清空错题本</button>
+    </div>
+    `}
+  </div>`;
+}
+
+function startWrongPractice() {
+  const wrongQs = getWrongQuestions();
+  if (!wrongQs.length) return;
+  state.practiceQueue = wrongQs.slice();
+  state.practiceIndex = 0;
+  state.practiceWrong = [];
+  state.practiceFinished = false;
+  state.wrongPracticeMode = true;
+  state.mode = 'practice';
+  navigateTo('practice');
+}
+
 function renderStats() {
   const stats = getStats();
   const progress = Math.round((stats.completed / stats.total) * 100);
@@ -677,7 +916,10 @@ function answerPractice(questionId, chosenIndex, event) {
   const q = BANK.find(x => x.id === questionId);
   if (!q) return;
   const correct = q.correct === chosenIndex;
-  if (!correct) state.practiceWrong.push({ id: q.id, chosen: chosenIndex, correct: q.correct });
+  if (!correct) {
+    state.practiceWrong.push({ id: q.id, chosen: chosenIndex, correct: q.correct });
+    recordWrong(questionId, chosenIndex);
+  }
   state.practiceIndex++;
   if (state.practiceIndex >= state.practiceQueue.length) {
     state.practiceFinished = true;
@@ -733,6 +975,7 @@ function renderPracticeQuestion() {
   }
   const q = state.practiceQueue[state.practiceIndex];
   const progress = ((state.practiceIndex) / state.practiceQueue.length) * 100;
+  const isCode = q.type === 'code';
   return `<div class="practice-page">
     <div class="practice-header">
       <div class="practice-progress">
@@ -745,13 +988,69 @@ function renderPracticeQuestion() {
       <div class="card-header">
         <span class="topic-tag">${q.topic}</span>
         <span class="difficulty-badge" style="background: ${getDifficultyColor(q.difficulty)}15; color: ${getDifficultyColor(q.difficulty)}; border: 1px solid ${getDifficultyColor(q.difficulty)}30;">${q.difficulty}</span>
+        ${isCode ? '<span class="topic-tag" style="background: var(--color-accent-amber)20; color: var(--color-ink);">代码题</span>' : ''}
       </div>
       <h2 class="practice-question">${q.question}</h2>
+      ${isCode ? renderCodeQuestion(q) : `
       <div class="choices-grid">
         ${q.choices.map((c, i) => `<button class="choice-btn" onclick="answerPractice('${q.id}', ${i}, event)">${c}</button>`).join('')}
-      </div>
+      </div>`}
     </div>
   </div>`;
+}
+
+function renderCodeQuestion(q) {
+  return `<div class="code-question">
+    <div class="code-hint">
+      <div class="code-hint-label">提示</div>
+      <pre class="code-block">${q.codeHint}</pre>
+    </div>
+    <div class="code-input-section">
+      <label class="code-input-label">你的代码</label>
+      <textarea id="code-input" class="code-input" placeholder="在此输入代码..." rows="12" spellcheck="false"></textarea>
+    </div>
+    <div class="code-actions">
+      <button class="secondary-btn" onclick="revealCodeSolution('${q.id}')">查看参考答案</button>
+      <button class="primary-btn" onclick="submitCodePractice('${q.id}', event)">提交并下一题</button>
+      <button class="secondary-btn" onclick="gradeCodePractice('${q.id}', true, event)">我答对了</button>
+      <button class="secondary-btn" onclick="gradeCodePractice('${q.id}', false, event)">我答错了</button>
+    </div>
+    <div id="reference-solution" style="display: none;">
+      <div class="code-hint-label" style="margin-top: var(--space-md);">参考答案</div>
+      <pre class="code-block reference">${q.referenceSolution}</pre>
+      <div class="code-hint-label" style="margin-top: var(--space-md);">评分要点</div>
+      <div class="answer-content">${q.answer}</div>
+    </div>
+  </div>`;
+}
+
+function revealCodeSolution(qid) {
+  const el = document.getElementById('reference-solution');
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function submitCodePractice(qid, event) {
+  event && event.stopPropagation();
+  const code = (document.getElementById('code-input') || {}).value || '';
+  state.practiceIndex++;
+  if (state.practiceIndex >= state.practiceQueue.length) {
+    state.practiceFinished = true;
+    navigateTo('practice-result');
+  } else {
+    render();
+  }
+}
+
+function gradeCodePractice(qid, correct, event) {
+  event && event.stopPropagation();
+  if (!correct) recordWrong(qid, -1);
+  state.practiceIndex++;
+  if (state.practiceIndex >= state.practiceQueue.length) {
+    state.practiceFinished = true;
+    navigateTo('practice-result');
+  } else {
+    render();
+  }
 }
 
 function renderPracticeResult() {
@@ -776,6 +1075,13 @@ function renderPracticeResult() {
           ${state.practiceWrong.map(w => {
             const q = BANK.find(x => x.id === w.id);
             if (!q) return '';
+            if (q.type === 'code') {
+              return `<div class="wrong-item">
+                <div class="wrong-question">${q.question}</div>
+                <div class="wrong-correct">评分要点：${q.answer}</div>
+                <pre class="code-block reference">${q.referenceSolution}</pre>
+              </div>`;
+            }
             return `<div class="wrong-item">
               <div class="wrong-question">${q.question}</div>
               <div class="wrong-answer">你的答案：${q.choices[w.chosen] || '-'}</div>
@@ -802,6 +1108,7 @@ function render() {
     case 'questions': content = renderQuestions(); break;
     case 'question': content = renderQuestion(); break;
     case 'bookmarks': content = renderBookmarks(); break;
+    case 'wrong-book': content = renderWrongBook(); break;
     case 'stats': content = renderStats(); break;
     case 'practice': content = state.practiceFinished ? renderPracticeResult() : (state.practiceQueue.length ? renderPracticeQuestion() : renderPracticeSettings()); break;
     case 'practice-result': content = renderPracticeResult(); break;
