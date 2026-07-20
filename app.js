@@ -573,8 +573,8 @@ function renderQuestionDetail(q) {
       </div>
     </div>
     <div class="detail-body">
-      <h1 class="detail-question">${q.question}</h1>
-      <div class="tags-row">${q.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+          <h1 class="detail-question">${q.question}</h1>
+          <div class="tags-row">${(q.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}</div>
       ${isCode ? `
       <div class="code-detail">
         <div class="code-hint">
