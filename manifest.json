@@ -1,0 +1,18 @@
+{
+  "name": "面试刷题本",
+  "short_name": "刷题本",
+  "description": "Java 面试刷题 flashcards",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FDFBF7",
+  "theme_color": "#E07A5F",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23E07A5F'/><text y='.9em' font-size='72' x='50%' dominant-baseline='middle' text-anchor='middle' fill='white'>刷</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
