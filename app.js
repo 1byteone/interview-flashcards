@@ -1,3 +1,4 @@
+window.render = window.render || function(){};
 const BANK = window.BANK || [];
 const STORAGE_KEY = 'interview-flashcards-v2';
 
