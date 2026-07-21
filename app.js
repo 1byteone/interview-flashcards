@@ -1,6 +1,15 @@
 const BANK = window.BANK || [];
 const STORAGE_KEY = 'interview-flashcards-v2';
 
+function reportInitError(label, err) {
+  try {
+    var el = document.createElement('pre');
+    el.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#111;color:#fff;padding:10px;font:12px monospace;z-index:9999;max-height:40vh;overflow:auto;';
+    el.textContent = 'INIT ERROR ' + label + ': ' + (err && err.message ? err.message : String(err));
+    document.body.appendChild(el);
+  } catch (e) {}
+}
+
 const state = {
   page: 'home',
   filter: 'all',
@@ -959,6 +968,10 @@ function startWrongPractice() {
 }
 
 function init() {
+  if (typeof BANK === 'undefined') {
+    setTimeout(init, 50);
+    return;
+  }
   loadState();
   handleHashChange();
   window.addEventListener('hashchange', handleHashChange);
