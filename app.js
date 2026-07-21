@@ -2,7 +2,17 @@ const BANK = window.BANK || [];
 const STORAGE_KEY = 'interview-flashcards-v2';
 
 function report(label) {
-  try { console.log('APP_TRACE:', label); } catch (e) {}
+  try {
+    console.log('APP_TRACE:', label);
+    var el = document.getElementById('app-trace');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'app-trace';
+      el.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#111;color:#0f0;padding:8px;font:11px monospace;z-index:99999;max-height:30vh;overflow:auto;';
+      document.body.appendChild(el);
+    }
+    el.textContent = 'TRACE: ' + label + ' | ' + new Date().toISOString().slice(11, 19);
+  } catch (e) {}
 }
 
 function reportInitError(label, err) {
