@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>TEST</title>
+<script>
+// Minimal inline test
+window.BANK = [{id:'t1',topic:'Test',difficulty:'简单',question:'Q1?',choices:['A','B','C','D'],correct:0,type:'choice'}];
+</script>
+<script src="dist/bank.generated.js"></script>
+<script>
+console.log('BANK length:', BANK.length);
+console.log('First:', BANK[0]?.id);
+console.log('SM2Engine:', typeof SM2Engine);
+</script>
+</head>
+<body>
+<div id="out"></div>
+<script>
+document.getElementById('out').innerHTML = 'BANK=' + BANK.length + ' SM2=' + typeof SM2Engine;
+</script>
+</body>
+</html>
