@@ -1,306 +1,6 @@
-const BANK = [
-    id: 'j01',
-    topic: 'Java 基础',
-    difficulty: '简单',
-    question: 'Java 中 == 和 equals() 的区别是什么？',
-    answer: '== 比较的是引用地址（堆内存中的位置）。equals() 默认继承 Object 的行为（同 ==），但 String、Integer 等类重写了 equals() 来比较内容。判断内容相等用 equals()，判断是同一个对象用 ==。',
-    choices: ['== 比较值，equals() 比较引用', '== 比较引用，equals() 比较内容', '两者都仅比较引用', '两者都仅比较值'],
-    correct: 1
-  },
-  {
-    id: 'j02',
-    topic: 'Java 基础',
-    difficulty: '简单',
-    question: 'String、StringBuilder、StringBuffer 有什么区别？',
-    answer: 'String 不可变，每次操作都生成新对象，适合少量字符串。StringBuilder 可变，非线程安全，性能最好，单线程优先用。StringBuffer 可变，线程安全（方法加 synchronized），多线程场景用。',
-    choices: ['String 可变', 'StringBuilder 线程安全', 'StringBuffer 非线程安全', 'StringBuilder 性能最好'],
-    correct: 3
-  },
-  {
-    id: 'j03',
-    topic: 'OOP',
-    difficulty: '中等',
-    question: '接口和抽象类有什么区别？',
-    answer: '抽象类可以有构造器、普通方法、字段；接口默认方法（Java 8+）可以有实现，字段默认 public static final。一个类只能继承一个抽象类，但可以实现多个接口。抽象类用于"is-a"关系，接口用于"can-do"能力。',
-    choices: ['一个类可继承多个抽象类', '接口不能有默认方法', '抽象类用于 "is-a" 关系', '接口字段默认 protected'],
-    correct: 2
-  },
-  {
-    id: 'j04',
-    topic: 'OOP',
-    difficulty: '中等',
-    question: '重载（Overload）和重写（Override）的区别？',
-    answer: '重载：同一个类中方法名相同、参数列表不同（个数/类型/顺序），与返回值无关。编译时多态。重写：子类重新定义父类方法，方法签名完全相同（含返回值，协变除外）。运行时多态，需 @Override 注解。',
-    choices: ['重载是运行时多态', '重写参数列表必须不同', '重载与返回值有关', '重写是运行时多态'],
-    correct: 3
-  },
-  {
-    id: 'j05',
-    topic: '集合框架',
-    difficulty: '中等',
-    question: 'ArrayList 和 LinkedList 的区别？',
-    answer: 'ArrayList 基于动态数组，随机访问 O(1)，增删中间元素 O(n)，内存连续，缓存友好。LinkedList 基于双向链表，增删首尾 O(1)，随机访问 O(n)，内存分散，每个节点额外存储前后指针。读多用 ArrayList，写多用 LinkedList。',
-    choices: ['ArrayList 随机访问 O(1)', 'LinkedList 随机访问 O(1)', 'ArrayList 内存分散', 'LinkedList 缓存更友好'],
-    correct: 0
-  },
-  {
-    id: 'j06',
-    topic: '集合框架',
-    difficulty: '困难',
-    question: 'HashMap 的实现原理？为什么是线程不安全的？',
-    answer: 'HashMap 用数组+链表+红黑树（JDK 8+）。初始容量 16，负载因子 0.75。put 时计算 key 的 hash，定位到桶，若冲突则链式或转为红黑树。线程不安全原因：put 时多线程同时 resize 会导致死循环（JDK 7）或数据丢失（JDK 8）；get 时可能读到未完成的 put。线程安全用 ConcurrentHashMap 或 Collections.synchronizedMap。',
-    choices: ['JDK 8 用纯数组', '负载因子默认为 1.0', '多线程 resize 可能数据丢失', '线程安全无需额外处理'],
-    correct: 2
-  },
-  {
-    id: 'j07',
-    topic: 'JVM',
-    difficulty: '困难',
-    question: 'JVM 内存模型（JMM）是什么？',
-    answer: 'JMM 定义了线程和主内存之间的抽象关系。主内存存放所有共享变量，每个线程有本地工作内存（L1/L2 缓存抽象）。三大特性：原子性（Atomic）、可见性（Volatile）、有序性（Happens-Before）。 happens-before 规则包括：程序顺序规则、volatile 规则、锁规则、线程启动/join 规则。',
-    choices: ['每个线程共享同一工作内存', '可见性由 synchronized 保证', '原子性不是 JMM 特性', '有序性与 happens-before 无关'],
-    correct: 1
-  },
-  {
-    id: 'j08',
-    topic: 'JVM',
-    difficulty: '困难',
-    question: 'GC 垃圾回收算法和收集器有哪些？',
-    answer: '算法：标记-清除（碎片化）、标记-复制（Survivor 区，年轻代）、标记-整理（老年代）。收集器：Serial（单线程）、Parallel（多线程，吞吐优先）、CMS（低延迟，已废弃）、G1（region 化，平衡）、ZGC（极低延迟，JDK 11+）、Shenandoah（低延迟，OpenJDK）。选择依据：延迟要求、吞吐量目标、堆大小。',
-    choices: ['标记-清除不会产生碎片', 'G1 面向老年代收集', 'ZGC 是 JDK 11+ 的低延迟收集器', 'CMS 推荐用于新项目'],
-    correct: 2
-  },
-  {
-    id: 'j09',
-    topic: '并发编程',
-    difficulty: '困难',
-    question: 'Synchronized 和 ReentrantLock 的区别？',
-    answer: 'Synchronized：JVM 层面关键字，自动释放锁，不可中断，非公平锁，适合简单同步。ReentrantLock：API 层面，手动 lock/unlock，可中断（lockInterruptibly），可公平/非公平，支持 tryLock（超时获取），可绑定 Condition 多路通知。性能 JDK 6 后两者接近，优先用 synchronized，复杂场景用 ReentrantLock。',
-    choices: ['Synchronized 可中断', 'ReentrantLock 无法设置超时', '复杂场景推荐 ReentrantLock', '两者性能差异永远很大'],
-    correct: 2
-  },
-  {
-    id: 'j10',
-    topic: '并发编程',
-    difficulty: '中等',
-    question: 'Thread 的 start() 和 run() 有什么区别？',
-    answer: 'start()：创建新线程，JVM 调用该线程的 run()，线程进入就绪状态，真正并发执行。run()：普通方法调用，在当前线程顺序执行，不创建新线程，达不到多线程效果。调用两次 start() 会抛 IllegalThreadStateException。',
-    choices: ['run() 会创建新线程', 'start() 不会创建新线程', 'run() 调用两次不会抛异常', 'start() 才能真正并发执行'],
-    correct: 3
-  },
-  {
-    id: 'j11',
-    topic: 'Spring',
-    difficulty: '中等',
-    question: 'Spring 的 IOC 和 AOP 分别是什么？',
-    answer: 'IOC（控制反转）：容器创建和管理 Bean 的生命周期，通过依赖注入（构造器/Setter/字段）降低耦合。AOP（面向切面）：在不修改源代码的前提下，通过动态代理（JDK 动态代理 / CGLIB）在方法前后织入横切逻辑（日志、事务、权限）。核心概念：切面、连接点、通知、切点、引入、目标对象。',
-    choices: ['IOC 面向切面编程', 'AOP 控制反转', 'IOC 降低耦合', 'AOP 无需代理'],
-    correct: 2
-  },
-  {
-    id: 'j12',
-    topic: 'Spring',
-    difficulty: '中等',
-    question: 'Spring Boot 自动配置的原理是什么？',
-    answer: '基于 @SpringBootApplication（@Configuration + @ComponentScan + @EnableAutoConfiguration）。@EnableAutoConfiguration 通过 spring.factories 加载 AutoConfigurationImportSelector，按条件注解（@ConditionalOnClass、@ConditionalOnMissingBean、@ConditionalOnProperty 等）决定是否配置。可通过 spring.autoconfigure.exclude 排除。',
-    choices: ['只扫描当前包', 'spring.factories 不重要', '条件注解控制配置加载', '无法排除自动配置'],
-    correct: 2
-  },
-  {
-    id: 'j13',
-    topic: 'MySQL',
-    difficulty: '中等',
-    question: '事务的 ACID 特性是什么？',
-    answer: 'A（原子性）：事务是不可分割的最小单元，全部成功或全部失败，undo log 回滚。C（一致性）：事务前后数据完整性约束不变（约束、触发器、级联）。I（隔离性）：并发事务相互隔离，MVCC + 锁实现。D（持久性）：事务提交后永久生效，redo log 保证。InnoDB 默认隔离级别是 REPEATABLE READ，通过 MVCC + 临键锁解决幻读。',
-    choices: ['A 表示可用性', 'C 表示一致性', 'I 表示隔离性', 'D 表示持久性'],
-    correct: 3
-  },
-  {
-    id: 'j14',
-    topic: 'MySQL',
-    difficulty: '困难',
-    question: 'MySQL 索引的原理和优化策略？',
-    answer: 'InnoDB 用 B+树索引（聚簇索引 + 二级索引）。聚簇索引叶子存完整行，二级索引叶子存主键（回表）。优化：1) 最左前缀匹配 2) 避免索引列计算/函数 3) 覆盖索引避免回表 4) 联合索引注意顺序（区分度高的在前）5) 避免隐式类型转换 6) 深分页优化（游标/子查询）。联合索引 (a,b,c) 能用于 a、a+b、a+b+c，但不能用于 b 单独。',
-    choices: ['InnoDB 使用 B 树索引', '最左前缀可跳过中间列', '避免索引列计算可提升性能', '联合索引 (a,b,c) 可直接用于 b'],
-    correct: 2
-  },
-  {
-    id: 'j15',
-    topic: 'Redis',
-    difficulty: '中等',
-    question: 'Redis 的持久化机制 RDB 和 AOF 有什么区别？',
-    answer: 'RDB（快照）：定时生成全量数据快照，恢复快，文件小，可能丢失最后一次快照后的数据。AOF（追加日志）：记录每次写操作命令，恢复慢，文件大，可通过 fsync 策略控制丢数据量（always/everysec/no）。混合持久化（RDB + AOF）结合两者优点，推荐配置。',
-    choices: ['RDB 恢复慢', 'AOF 文件一定更小', '混合持久化结合两者优点', 'AOF 一定不丢数据'],
-    correct: 2
-  },
-  {
-    id: 'j16',
-    topic: '消息队列',
-    difficulty: '中等',
-    question: 'RabbitMQ 和 Kafka 的核心区别？',
-    answer: 'RabbitMQ：AMQP 协议，路由灵活（direct/topic/fanout），消息确认机制，适合低延迟、复杂路由场景。Kafka：高吞吐分布式日志，分区有序，批量消费，适合大数据管道、日志采集。延迟：RabbitMQ 毫秒级，Kafka 毫秒到秒级。架构：RabbitMQ 主从（镜像队列），Kafka 分区多副本 ISR。',
-    choices: ['Kafka 路由更灵活', 'RabbitMQ 吞吐量更高', 'Kafka 适合日志采集', 'RabbitMQ 延迟一定更低'],
-    correct: 2
-  },
-  {
-    id: 'j17',
-    topic: '分布式',
-    difficulty: '困难',
-    question: '分布式 CAP 理论和 BASE 理论是什么？',
-    answer: 'CAP：一致性（C）、可用性（A）、分区容错（P）三者最多同时满足两个。网络分区不可避免，实际系统选择 CP（强一致，如 ZooKeeper）或 AP（最终一致，如 Eureka）。BASE：Basically Available（基本可用）、Soft state（软状态）、Eventually consistent（最终一致）。BASE 是 CAP 中 AP 方案的工程实践，通过延迟和数据冗余换可用性。',
-    choices: ['CAP 三者可同时满足', 'BASE 追求强一致', 'BASE 是 AP 的工程实践', 'CAP 中 P 可避免'],
-    correct: 2
-  },
-  {
-    id: 'j18',
-    topic: '设计模式',
-    difficulty: '中等',
-    question: '单例模式有几种实现方式？各有什么问题？',
-    answer: '饿汉式（类加载就创建，线程安全，浪费内存）、懒汉式 + synchronized（线程安全但性能差）、双重检查锁定（DCL，需 volatile，JVM 指令重排问题）、静态内部类（推荐，延迟加载，线程安全，实现简洁）、枚举（最安全，防止反射和序列化破坏）。DCL 原理：第一次检查未实例化才加锁，第二次检查实例化后直接返回。',
-    choices: ['枚举最安全', '饿汉式延迟加载', 'DCL 不需要 volatile', '静态内部类线程不安全'],
-    correct: 0
-  },
-  {
-    id: 'j19',
-    topic: 'HTTP',
-    difficulty: '简单',
-    question: 'HTTP 1.0、1.1、2.0 的主要区别？',
-    answer: '1.0：短连接，每次请求新建 TCP，无缓存控制头。1.1：长连接默认（keep-alive），管线化，新增 PUT/DELETE，缓存控制（Cache-Control/ETag）。2.0：多路复用（单连接并发流），二进制分帧，头部压缩（HPACK），服务器推送。3.0：QUIC 协议，UDP 传输，0-RTT 握手。',
-    choices: ['1.1 默认短连接', '2.0 支持多路复用', '1.0 支持 keep-alive', '3.0 基于 TCP'],
-    correct: 1
-  },
-  {
-    id: 'j20',
-    topic: '算法',
-    difficulty: '中等',
-    question: '快速排序的时间复杂度和优化策略？',
-    answer: '平均 O(n log n)，最坏 O(n²)（已排序 + 首元素作 pivot）。优化：1) 随机 pivot 或三数取中 2) 小数组切换插入排序（< 10 元素）3) 三路快排处理重复元素多的情况 4) 尾递归优化减少栈深度。空间复杂度 O(log n)（递归栈）。不稳定排序。',
-    choices: ['平均时间复杂度 O(n²)', '空间复杂度 O(n)', '三数取中可避免最坏情况', '是稳定排序'],
-    correct: 2
-  },
-  {
-    id: 'j21',
-    topic: '设计模式',
-    difficulty: '中等',
-    question: '手写双重检查锁定（DCL）单例模式',
-    answer: 'volatile 防指令重排 + 双重检查 + 私有构造',
-    type: 'code',
-    codeHint: '// volatile 防指令重排\n// 第一次检查 null 才加锁\n// 第二次检查防止重复创建',
-    referenceSolution: 'public class Singleton {\n  private static volatile Singleton instance;\n  private Singleton() {}\n  public static Singleton getInstance() {\n    if (instance == null) {\n      synchronized (Singleton.class) {\n        if (instance == null) {\n          instance = new Singleton();\n        }\n      }\n    }\n    return instance;\n  }\n}'
-  },
-  {
-    id: 'j22',
-    topic: '集合框架',
-    difficulty: '中等',
-    question: '手写 LRU 缓存（基于 LinkedHashMap）',
-    answer: '继承 LinkedHashMap + removeEldestEntry + capacity',
-    type: 'code',
-    codeHint: '// LinkedHashMap 的 accessOrder=true\n// 重写 removeEldestEntry\n// capacity 固定',
-    referenceSolution: 'public class LRUCache<K, V> extends LinkedHashMap<K, V> {\n  private final int capacity;\n  public LRUCache(int capacity) {\n    super(capacity, 0.75f, true);\n    this.capacity = capacity;\n  }\n  @Override\n  protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {\n    return size() > capacity;\n  }\n}'
-  },
-  {
-    id: 'j23',
-    topic: '并发编程',
-    difficulty: '中等',
-    question: '手写生产者-消费者（wait/notify 实现）',
-    answer: 'synchronized + wait/notify + 队列容量判断',
-    type: 'code',
-    codeHint: '// synchronized 锁同一对象\n// 队列满时 wait，空时 notify\n// 生产者和消费者各一线程',
-    referenceSolution: 'public class ProducerConsumer {\n  private final Queue<Integer> queue = new LinkedList<>();\n  private final int MAX = 5;\n  public void produce() throws InterruptedException {\n    synchronized (queue) {\n      while (queue.size() == MAX) queue.wait();\n      queue.add(1);\n      queue.notifyAll();\n    }\n  }\n  public void consume() throws InterruptedException {\n    synchronized (queue) {\n      while (queue.isEmpty()) queue.wait();\n      queue.poll();\n      queue.notifyAll();\n    }\n  }\n}'
-  },
-  {
-    id: 'j24',
-    topic: '算法',
-    difficulty: '中等',
-    question: '手写二叉树层序遍历（BFS）',
-    answer: 'Queue + while 循环 + 逐层输出',
-    type: 'code',
-    codeHint: '// 用 Queue\n// while queue 非空\n// 每轮 poll + offer left/right',
-    referenceSolution: 'public List<List<Integer>> levelOrder(TreeNode root) {\n  List<List<Integer>> result = new ArrayList<>();\n  if (root == null) return result;\n  Queue<TreeNode> queue = new LinkedList<>();\n  queue.offer(root);\n  while (!queue.isEmpty()) {\n    int size = queue.size();\n    List<Integer> level = new ArrayList<>();\n    for (int i = 0; i < size; i++) {\n      TreeNode node = queue.poll();\n      level.add(node.val);\n      if (node.left != null) queue.offer(node.left);\n      if (node.right != null) queue.offer(node.right);\n    }\n    result.add(level);\n  }\n  return result;\n}'
-  },
-  {
-    id: 'j25',
-    topic: '算法',
-    difficulty: '简单',
-    question: '手写反转链表（迭代法）',
-    answer: '三指针 prev/curr/next + while 循环',
-    type: 'code',
-    codeHint: '// prev=null, curr=head\n// 每轮存 next、反转指向、prev/curr 前移\n// 返回 prev',
-    referenceSolution: 'public ListNode reverseList(ListNode head) {\n  ListNode prev = null;\n  ListNode curr = head;\n  while (curr != null) {\n    ListNode next = curr.next;\n    curr.next = prev;\n    prev = curr;\n    curr = next;\n  }\n  return prev;\n}'
-  },
-  {
-    id: 'j26',
-    topic: '算法',
-    difficulty: '中等',
-    question: '手写快速排序',
-    answer: 'partition + 递归 + pivot 分区',
-    type: 'code',
-    codeHint: '// partition 返回 pivot 索引\n// 左递归 < 右递归\n// 选取最右为 pivot',
-    referenceSolution: 'public void quickSort(int[] arr, int low, int high) {\n  if (low < high) {\n    int p = partition(arr, low, high);\n    quickSort(arr, low, p - 1);\n    quickSort(arr, p + 1, high);\n  }\n}\nprivate int partition(int[] arr, int low, int high) {\n  int pivot = arr[high];\n  int i = low - 1;\n  for (int j = low; j < high; j++) {\n    if (arr[j] < pivot) {\n      i++;\n      int t = arr[i]; arr[i] = arr[j]; arr[j] = t;\n    }\n  }\n  int t = arr[i+1]; arr[i+1] = arr[high]; arr[high] = t;\n  return i + 1;\n}'
-  },
-  {
-    id: 'j27',
-    topic: 'Java 基础',
-    difficulty: '简单',
-    question: '手写 String 反转（不使用 reverse()）',
-    answer: 'char 数组 + 双指针交换',
-    type: 'code',
-    codeHint: '// toCharArray\n// 双指针从两端往中间走\n// 交换后 new String',
-    referenceSolution: 'public String reverse(String s) {\n  char[] chars = s.toCharArray();\n  int l = 0, r = chars.length - 1;\n  while (l < r) {\n    char t = chars[l]; chars[l] = chars[r]; chars[r] = t;\n    l++; r--;\n  }\n  return new String(chars);\n}'
-  },
-  {
-    id: 'j28',
-    topic: 'OOP',
-    difficulty: '中等',
-    question: '手写一个简单的建造者模式（Builder）',
-    answer: '静态内部类 Builder + 链式调用 + build() 方法',
-    type: 'code',
-    codeHint: '// 静态内部类 Builder\n// 每个字段返回 this\n// build() 返回外层对象',
-    referenceSolution: 'public class User {\n  private String name;\n  private int age;\n  private User(Builder b) { this.name = b.name; this.age = b.age; }\n  public static class Builder {\n    private String name;\n    private int age;\n    public Builder name(String n) { this.name = n; return this; }\n    public Builder age(int a) { this.age = a; return this; }\n    public User build() { return new User(this); }\n  }\n}'
-  },
-  {
-    id: 'j29',
-    topic: 'OOP',
-    difficulty: '中等',
-    question: '手写策略模式（支付方式选择）',
-    answer: 'Strategy 接口 + 多个实现 + Context 持有策略',
-    type: 'code',
-    codeHint: '// PaymentStrategy 接口\n// Alipay/WechatPay 实现\n// Context.setStrategy + pay',
-    referenceSolution: 'interface PaymentStrategy { void pay(double amount); }\nclass Alipay implements PaymentStrategy {\n  public void pay(double amount) { System.out.println("Alipay: " + amount); }\n}\nclass WechatPay implements PaymentStrategy {\n  public void pay(double amount) { System.out.println("Wechat: " + amount); }\n}\nclass PaymentContext {\n  private PaymentStrategy strategy;\n  public void setStrategy(PaymentStrategy s) { this.strategy = s; }\n  public void pay(double amount) { strategy.pay(amount); }\n}'
-  },
-  {
-    id: 'j30',
-    topic: '集合框架',
-    difficulty: '中等',
-    question: '手写二分查找',
-    answer: '双指针 low/high + mid + 比较',
-    type: 'code',
-    codeHint: '// low=0, high=len-1\n// mid = (low+high)/2\n// 等于返回 mid，大于找左，小于找右',
-    referenceSolution: 'public int binarySearch(int[] arr, int target) {\n  int low = 0, high = arr.length - 1;\n  while (low <= high) {\n    int mid = low + (high - low) / 2;\n    if (arr[mid] == target) return mid;\n    else if (arr[mid] < target) low = mid + 1;\n    else high = mid - 1;\n  }\n  return -1;\n}'
-  },
-  {
-    id: 'j31',
-    topic: '并发编程',
-    difficulty: '困难',
-    question: '手写线程安全的单例（枚举方式）',
-    answer: 'enum 天然序列化安全 + 单元素枚举 + 私有方法',
-    type: 'code',
-    codeHint: '// enum 天然线程安全\n// 单元素即单例\n// 可加方法',
-    referenceSolution: 'public enum Singleton {\n  INSTANCE;\n  private int count = 0;\n  public synchronized int increment() {\n    return ++count;\n  }\n  public static Singleton getInstance() {\n    return INSTANCE;\n  }\n}'
-  },
-  {
-    id: 'j32',
-    topic: 'Spring',
-    difficulty: '中等',
-    question: '描述 Spring Bean 生命周期并标注关键回调',
-    answer: '实例化→属性注入→Aware→BeanPostProcessor 前→初始化→BeanPostProcessor 后→使用→销毁',
-    type: 'code',
-    codeHint: '// 实例化(构造器) → 属性注入(setter) → BeanNameAware/BeanFactoryAware\n→ BeanPostProcessor.postProcessBeforeInitialization\n→ @PostConstruct/InitializingBean.afterPropertiesSet/init-method\n→ BeanPostProcessor.postProcessAfterInitialization\n→ 使用 → @PreDestroy/DisposableBean.destroyMethod',
-    referenceSolution: '@Component\npublic class MyBean implements BeanNameAware, InitializingBean, DisposableBean {\n  private String name;\n  public MyBean() { System.out.println("1. 实例化"); }\n  public void setBeanName(String name) { this.name = name; System.out.println("3. Aware 注入"); }\n  @PostConstruct\n  public void init() { System.out.println("5. @PostConstruct"); }\n  public void afterPropertiesSet() { System.out.println("6. afterPropertiesSet"); }\n  @PreDestroy\n  public void cleanup() { System.out.println("8. @PreDestroy"); }\n}'
-  }
-];
+const BANK = window.BANK || [];
 
-const STORAGE_KEY = 'interview-flashcards-v1';
+const STORAGE_KEY = 'interview-flashcards-v2';
 
 const state = {
   page: 'home',
@@ -317,7 +17,11 @@ const state = {
   practiceFinished: false,
   practiceSettings: { count: 10, topic: 'all', difficulty: 'all' },
   wrongHistory: {},
-  wrongPracticeMode: false
+  wrongPracticeMode: false,
+  reviewMode: false,
+  reviewQueue: [],
+  reviewIndex: 0,
+  reviewRatings: []
 };
 
 function loadState() {
@@ -328,6 +32,11 @@ function loadState() {
     if (saved.practiceWrong) state.practiceWrong = saved.practiceWrong;
     if (saved.wrongHistory) state.wrongHistory = saved.wrongHistory;
   } catch (e) { console.error('loadState failed', e); }
+  try {
+    if (typeof sm2 !== 'undefined') {
+      state._sm2 = sm2;
+    }
+  } catch (e) { console.error('SM2 init failed', e); }
 }
 
 function saveState() {
@@ -362,6 +71,121 @@ function clearWrongHistory(questionId) {
   }
   saveState();
   render();
+}
+
+function getDueReviewCount() {
+  if (!state._sm2) return 0;
+  return state._sm2.getDueCards(new Date()).length;
+}
+
+function startReview() {
+  if (!state._sm2) return;
+  const due = state._sm2.getDueCards(new Date());
+  if (!due.length) {
+    alert('今天没有需要复习的题目！');
+    return;
+  }
+  state.reviewMode = true;
+  state.reviewQueue = due.map(c => c.id);
+  state.reviewIndex = 0;
+  state.reviewRatings = [];
+  navigateTo('review');
+}
+
+function gradeReview(quality) {
+  const qid = state.reviewQueue[state.reviewIndex];
+  if (!qid) return;
+  if (state._sm2) {
+    state._sm2.grade(qid, quality);
+  }
+  state.reviewRatings.push({ id: qid, quality });
+  state.reviewIndex++;
+  if (state.reviewIndex >= state.reviewQueue.length) {
+    state.reviewMode = false;
+    navigateTo('review-result');
+  } else {
+    render();
+  }
+}
+
+function renderReviewQuestion() {
+  if (state.reviewIndex >= state.reviewQueue.length) {
+    state.reviewMode = false;
+    return navigateTo('review-result');
+  }
+  const qid = state.reviewQueue[state.reviewIndex];
+  const q = BANK.find(x => x.id === qid);
+  if (!q) {
+    state.reviewIndex++;
+    return renderReviewQuestion();
+  }
+  const progress = ((state.reviewIndex) / state.reviewQueue.length) * 100;
+  const isCode = q.type === 'code';
+  return `<div class="practice-page">
+    <div class="practice-header">
+      <div class="practice-progress">
+        <div class="practice-progress-track"><div class="practice-progress-fill" style="width: ${progress}%;"></div></div>
+        <div class="practice-progress-text">${state.reviewIndex + 1} / ${state.reviewQueue.length}</div>
+      </div>
+      <button class="secondary-btn small" onclick="navigateTo('home')">退出复习</button>
+    </div>
+    <div class="practice-card">
+      <div class="card-header">
+        <span class="topic-tag">${q.topic}</span>
+        <span class="difficulty-badge" style="background: ${getDifficultyColor(q.difficulty)}15; color: ${getDifficultyColor(q.difficulty)}; border: 1px solid ${getDifficultyColor(q.difficulty)}30;">${q.difficulty}</span>
+        ${isCode ? '<span class="topic-tag" style="background: var(--color-accent-amber)20; color: var(--color-ink);">代码题</span>' : ''}
+      </div>
+      <h2 class="practice-question">${q.question}</h2>
+      ${isCode ? `
+      <div class="code-question">
+        <div class="code-hint">
+          <div class="code-hint-label">提示</div>
+          <pre class="code-block">${q.codeHint}</pre>
+        </div>
+        <button id="toggle-answer-btn" class="answer-toggle-btn" onclick="toggleCodeAnswer()">显示参考答案</button>
+        <div id="answer-text" class="answer-box" style="display: none;">
+          <div class="code-hint-label" style="margin-top: var(--space-md);">参考答案</div>
+          <pre class="code-block reference">${q.referenceSolution}</pre>
+          <div class="code-hint-label" style="margin-top: var(--space-md);">评分要点</div>
+          <div class="answer-content">${q.answer}</div>
+        </div>
+      </div>
+      ` : `
+      <button id="toggle-answer-btn" class="answer-toggle-btn" onclick="toggleAnswer()">显示答案</button>
+      <div id="answer-text" class="answer-box" style="display: none;">
+        <div class="answer-content">${q.answer}</div>
+      </div>
+      `}
+      <div class="review-rating" style="margin-top: var(--space-lg);">
+        <div class="code-hint-label" style="margin-bottom: var(--space-sm);">你对这道题的掌握程度？</div>
+        <div class="setting-options">
+          <button class="filter-chip" onclick="gradeReview(0)" style="border-color: var(--color-accent-coral); color: var(--color-accent-coral);">😵 完全不会</button>
+          <button class="filter-chip" onclick="gradeReview(1)" style="border-color: var(--color-accent-amber); color: var(--color-accent-amber);">😓 有点难</button>
+          <button class="filter-chip" onclick="gradeReview(2)" style="border-color: var(--color-accent-pear); color: var(--color-accent-pear);">😊 还行</button>
+          <button class="filter-chip" onclick="gradeReview(3)" style="border-color: #4CAF50; color: #4CAF50;">😎 轻松</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderReviewResult() {
+  const total = state.reviewQueue.length;
+  const ratings = state.reviewRatings;
+  const avg = ratings.length ? (ratings.reduce((s, r) => s + r.quality, 0) / ratings.length).toFixed(1) : 0;
+  return `<div class="practice-page result-page">
+    <div class="result-card pass">
+      <div class="result-emoji">🧠</div>
+      <h1 class="result-title">复习完成</h1>
+      <div class="result-score">${total} 题</div>
+      <div class="result-stats">
+        <div class="result-stat"><div class="result-stat-value">${avg}</div><div class="result-stat-label">平均评分</div></div>
+      </div>
+      <div class="result-actions">
+        <button class="primary-btn large" onclick="navigateTo('home')">返回首页</button>
+      </div>
+    </div>
+  </div>`;
 }
 
 function getFilteredQuestions() {
@@ -400,8 +224,10 @@ function navigateTo(page, questionId = null) {
     window.location.hash = '#questions';
   } else if (page === 'practice') {
     window.location.hash = '#practice';
-  } else if (page === 'practice-result') {
-    window.location.hash = '#practice-result';
+  } else if (page === 'review') {
+    window.location.hash = '#review';
+  } else if (page === 'review-result') {
+    window.location.hash = '#review-result';
   } else {
     window.location.hash = '';
   }
@@ -439,6 +265,10 @@ function handleHashChange() {
     window.scrollTo(0, 0);
   } else if (hash === 'practice' || hash === 'practice-result') {
     state.page = hash === 'practice-result' ? 'practice-result' : 'practice';
+    render();
+    window.scrollTo(0, 0);
+  } else if (hash === 'review' || hash === 'review-result') {
+    state.page = hash === 'review-result' ? 'review-result' : 'review';
     render();
     window.scrollTo(0, 0);
   } else if (hash === '') {
@@ -640,6 +470,9 @@ function renderHome() {
           </button>
           <button class="secondary-btn" onclick="navigateTo('stats')">
             查看进度
+          </button>
+          <button class="secondary-btn" onclick="startReview()" id="home-review-btn" style="display: none;">
+            今日复习
           </button>
         </div>
       </div>
@@ -1115,6 +948,8 @@ function render() {
     case 'stats': content = renderStats(); break;
     case 'practice': content = state.practiceFinished ? renderPracticeResult() : (state.practiceQueue.length ? renderPracticeQuestion() : renderPracticeSettings()); break;
     case 'practice-result': content = renderPracticeResult(); break;
+    case 'review': content = renderReviewQuestion(); break;
+    case 'review-result': content = renderReviewResult(); break;
     default: content = renderHome();
   }
   app.innerHTML = content;

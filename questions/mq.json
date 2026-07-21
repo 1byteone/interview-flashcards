@@ -1,0 +1,212 @@
+[
+  {
+    "id": "mq-01",
+    "topic": "mq",
+    "difficulty": "medium",
+    "question": "消息队列的核心作用是什么？",
+    "options": [
+      "异步解耦、削峰填谷、异步通知",
+      "同步调用",
+      "数据库存储",
+      "负载均衡"
+    ],
+    "answer": 0,
+    "explanation": "消息队列（MQ）三大作用：异步解耦（生产者/消费者分离）、削峰填谷（流量缓冲，下游按能力消费）、异步通知（非实时业务）。",
+    "type": "choice",
+    "tags": [
+      "MQ",
+      "消息队列"
+    ]
+  },
+  {
+    "id": "mq-02",
+    "topic": "mq",
+    "difficulty": "medium",
+    "question": "RabbitMQ 的交换机类型有哪些？",
+    "options": [
+      "direct（精确匹配）、fanout（广播）、topic（模糊匹配）、headers（头匹配）",
+      "只有 direct",
+      "只有 fanout",
+      "只有 topic"
+    ],
+    "answer": 0,
+    "explanation": "direct：根据 routing key 精确匹配。fanout：忽略 routing key，广播到所有绑定队列。topic：支持通配符（* 一个词，# 多个词）。headers：根据消息 header 匹配。",
+    "type": "choice",
+    "tags": [
+      "RabbitMQ",
+      "交换机"
+    ]
+  },
+  {
+    "id": "mq-03",
+    "topic": "mq",
+    "difficulty": "hard",
+    "question": "如何保证消息不丢失？RabbitMQ 和 Kafka 分别如何实现？",
+    "options": [
+      "RabbitMQ：持久化队列/消息+confirm 机制+手动 ack；Kafka：acks=all+min.insync.replicas+手动提交 offset",
+      "消息丢失不可避免",
+      "自动 ack 即可",
+      "不需要任何机制"
+    ],
+    "answer": 0,
+    "explanation": "RabbitMQ：持久化交换机/队列、消息标记 persistent、生产者 confirm（异步）、消费者手动 ack。Kafka：acks=all（全副本确认）、min.insync.replicas>1、消费者手动提交 offset（enable.auto.commit=false）。",
+    "type": "choice",
+    "tags": [
+      "MQ",
+      "可靠性"
+    ]
+  },
+  {
+    "id": "mq-04",
+    "topic": "mq",
+    "difficulty": "hard",
+    "question": "消息重复消费（幂等性）如何解决？",
+    "options": [
+      "唯一 ID（业务主键/分布式 ID）+ 幂等表/Redis SETNX，保证同一消息只处理一次",
+      "消息队列自动去重",
+      "消费者自动去重",
+      "无法解决"
+    ],
+    "answer": 0,
+    "explanation": "唯一 ID 方案：1) 业务主键（订单号）；2) 分布式 ID；3) 消息 ID。处理前先查幂等表（已处理则跳过）或 Redis SETNX（原子操作，成功才处理）。",
+    "type": "choice",
+    "tags": [
+      "MQ",
+      "幂等性"
+    ]
+  },
+  {
+    "id": "mq-05",
+    "topic": "mq",
+    "difficulty": "hard",
+    "question": "消息积压如何排查和处理？",
+    "options": [
+      "查看队列长度/消费者状态；扩容消费者、批量消费、临时队列、优化消费逻辑",
+      "消息积压是正常现象无需处理",
+      "增加生产速度",
+      "丢弃消息"
+    ],
+    "answer": 0,
+    "explanation": "排查：监控队列深度、消费者消费速率、消费耗时。处理：1) 临时扩容消费者；2) 批量消费（减少 round-trip）；3) 紧急队列（跳过非核心逻辑）；4) 优化消费 SQL/业务逻辑。",
+    "type": "choice",
+    "tags": [
+      "MQ",
+      "积压"
+    ]
+  },
+  {
+    "id": "mq-06",
+    "topic": "mq",
+    "difficulty": "medium",
+    "question": "RocketMQ 的事务消息是什么？",
+    "options": [
+      "半消息（Half Message）+ 提交/回滚 + 回查机制，保证本地事务与发送消息原子性",
+      "普通消息",
+      "延迟消息",
+      "定时消息"
+    ],
+    "answer": 0,
+    "explanation": "RocketMQ 事务消息流程：1) 发送 Half Message（对消费者不可见）；2) 执行本地事务；3) Commit/Rollback；4) 如果无回查，Broker 定时回查事务状态。保证本地事务与消息发送原子性。",
+    "type": "choice",
+    "tags": [
+      "RocketMQ",
+      "事务消息"
+    ]
+  },
+  {
+    "id": "mq-07",
+    "topic": "mq",
+    "difficulty": "medium",
+    "question": "Kafka 的 ISR 是什么？为什么需要 ISR？",
+    "options": [
+      "In-Sync Replicas（同步副本），确保消息写入成功；AR 中跟 Leader 同步的副本集合",
+      "所有副本",
+      "只有 Leader",
+      "只有 Follower"
+    ],
+    "answer": 0,
+    "explanation": "ISR = In-Sync Replicas，与 Leader 保持同步的副本集合（由 LEO/HighWatermark 判断）。acks=all 要求写入所有 ISR 成员才算成功，平衡可靠性与性能。",
+    "type": "choice",
+    "tags": [
+      "Kafka",
+      "ISR"
+    ]
+  },
+  {
+    "id": "mq-08",
+    "topic": "mq",
+    "difficulty": "medium",
+    "question": "Kafka 和 RabbitMQ 分别适用什么场景？",
+    "options": [
+      "Kafka：高吞吐日志流/大数据；RabbitMQ：复杂路由/低延迟业务消息",
+      "Kafka 只用于日志",
+      "RabbitMQ 只用于日志",
+      "两者完全相同"
+    ],
+    "answer": 0,
+    "explanation": "Kafka：高吞吐、持久化、流处理（日志、监控、大数据）。RabbitMQ：低延迟、复杂路由、事务/确认机制（业务解耦、订单处理）。",
+    "type": "choice",
+    "tags": [
+      "Kafka",
+      "RabbitMQ",
+      "选型"
+    ]
+  },
+  {
+    "id": "mq-09",
+    "topic": "mq",
+    "difficulty": "hard",
+    "question": "如何保证消息的顺序消费？",
+    "options": [
+      "相同业务标识（如 orderId）的消息发到同一个队列/分区，消费者单线程消费",
+      "消息队列自动保证",
+      "消息乱序是正常的",
+      "无法保证"
+    ],
+    "answer": 0,
+    "explanation": "顺序消费保障：1) 消息发送：相同业务标识发到同一个队列/RabbitMQ 队列/Kafka 相同 partition；2) 消费者：单线程消费或内存队列 + 单线程处理。",
+    "type": "choice",
+    "tags": [
+      "MQ",
+      "顺序消费"
+    ]
+  },
+  {
+    "id": "mq-10",
+    "topic": "mq",
+    "difficulty": "medium",
+    "question": "Kafka 的消息可靠性如何保证（ACK 机制）？",
+    "options": [
+      "acks=0/1/all（all 最可靠，需 ISR 全副本确认）；配合 min.insync.replicas",
+      "只有 acks=1",
+      "只有 acks=0",
+      "没有 ACK 机制"
+    ],
+    "answer": 0,
+    "explanation": "acks=0：不等待确认，最快但最不可靠。acks=1（默认）：Leader 写入本地即返回。acks=all（-1）：所有 ISR 副本写入成功才返回，最可靠。",
+    "type": "choice",
+    "tags": [
+      "Kafka",
+      "ACK"
+    ]
+  },
+  {
+    "id": "mq-11",
+    "topic": "mq",
+    "difficulty": "hard",
+    "question": "如何保证 RabbitMQ 的消息不丢失（生产者→Broker→消费者）？",
+    "options": [
+      "生产者 confirm + 持久化；Broker 持久化 + 镜像队列；消费者手动 ack",
+      "消息总会丢失",
+      "自动 ack 即可",
+      "只有持久化即可"
+    ],
+    "answer": 0,
+    "explanation": "生产者：confirm 模式（异步确认）。Broker：持久化交换机/队列 + 消息标记 persistent + 镜像队列。消费者：手动 ack（autoAck=false），处理完再确认。",
+    "type": "choice",
+    "tags": [
+      "RabbitMQ",
+      "可靠性"
+    ]
+  }
+]

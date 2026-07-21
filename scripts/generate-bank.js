@@ -1,162 +1,71 @@
 #!/usr/bin/env node
 /**
- * 题库生成脚本
- * 从 questions/modules/*.json 读取结构化题目，生成前端可直接使用的 BANK 数组
- * 用法：node scripts/generate-bank.js
+ * 题库构建脚本：将 questions/*.json 合并为 dist/bank.generated.js
+ * 输出格式：全局变量赋值，兼容 app.js 的 choices/correct 字段
  */
 
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+const fs = require('fs');
+const path = require('path');
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const MODULES_DIR = path.resolve(__dirname, '../questions/modules');
-const OUTPUT_FILE = path.resolve(__dirname, '../questions/bank.json');
-const SCHEMA_FILE = path.resolve(__dirname, '../questions/schema.json');
+const questionsDir = path.join(__dirname, '..', 'questions');
+const distDir = path.join(__dirname, '..', 'dist');
 
-const MODULE_ORDER = [
-  'core', 'collection', 'concurrency', 'jvm',
-  'spring', 'mysql', 'redis', 'mq', 'design', 'algorithm'
-];
+if (!fs.existsSync(distDir)) fs.mkdirSync(distDir, { recursive: true });
 
-const DIFFICULTY_ORDER = { easy: 1, medium: 2, hard: 3 };
+let allQuestions = [];
+let modules = [];
 
-function loadSchema() {
-  return JSON.parse(fs.readFileSync(SCHEMA_FILE, 'utf-8'));
-}
+const files = fs.readdirSync(questionsDir).filter(f => f.endsWith('.json')).sort();
 
-function validateQuestion(q, schema) {
-  const errors = [];
-  
-  if (!q.id || !/^[a-z]+-[a-z0-9-]+$/.test(q.id)) {
-    errors.push(`Invalid id: ${q.id}`);
-  }
-  
-  if (!['choice', 'code', 'short'].includes(q.type)) {
-    errors.push(`Invalid type: ${q.type}`);
-  }
-  
-  if (!MODULE_ORDER.includes(q.module)) {
-    errors.push(`Invalid module: ${q.module}`);
-  }
-  
-  if (!['easy', 'medium', 'hard'].includes(q.difficulty)) {
-    errors.push(`Invalid difficulty: ${q.difficulty}`);
-  }
-  
-  if (!q.question || q.question.trim().length < 10) {
-    errors.push('Question too short');
-  }
-  
-  if (q.type === 'choice') {
-    if (!Array.isArray(q.options) || q.options.length < 2) {
-      errors.push('Choice question must have options');
-    }
-    if (typeof q.answer !== 'number' || q.answer < 0 || q.answer >= (q.options?.length || 0)) {
-      errors.push(`Invalid answer index: ${q.answer}`);
-    }
-  } else if (q.type === 'code') {
-    if (typeof q.answer !== 'string' || q.answer.trim().length < 20) {
-      errors.push('Code question must have reference solution');
-    }
-    if (!Array.isArray(q.testCases) || q.testCases.length === 0) {
-      errors.push('Code question must have testCases');
-    }
-  } else if (q.type === 'short') {
-    if (typeof q.answer !== 'string' || q.answer.trim().length < 10) {
-      errors.push('Short question must have answer');
-    }
-  }
-  
-  if (!Array.isArray(q.tags) || q.tags.length === 0) {
-    errors.push('Must have at least one tag');
-  }
-  
-  return errors;
-}
-
-function generateBank() {
-  console.log('🔍 Scanning modules directory:', MODULES_DIR);
-  
-  if (!fs.existsSync(MODULES_DIR)) {
-    console.error('❌ Modules directory not found');
+for (const file of files) {
+  const moduleName = file.replace('.json', '');
+  const filePath = path.join(questionsDir, file);
+  try {
+    const raw = fs.readFileSync(filePath, 'utf-8');
+    const questions = JSON.parse(raw);
+    modules.push({ name: moduleName, count: questions.length, file });
+    allQuestions = allQuestions.concat(questions);
+  } catch (err) {
+    console.error(`Failed to parse ${file}: ${err.message}`);
     process.exit(1);
   }
-  
-  const files = fs.readdirSync(MODULES_DIR).filter(f => f.endsWith('.json'));
-  console.log(`📁 Found ${files.length} module files`);
-  
-  const allQuestions = [];
-  const stats = { total: 0, byModule: {}, byType: {}, byDifficulty: {} };
-  let hasErrors = false;
-  
-  for (const file of files) {
-    const moduleName = file.replace('.json', '');
-    const filePath = path.join(MODULES_DIR, file);
-    const content = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-    
-    const questions = Array.isArray(content) ? content : content.questions || [];
-    console.log(`  📄 ${file}: ${questions.length} questions`);
-    
-    for (const q of questions) {
-      const errors = validateQuestion(q);
-      if (errors.length > 0) {
-        console.error(`  ❌ ${q.id}: ${errors.join(', ')}`);
-        hasErrors = true;
-        continue;
-      }
-      
-      // 添加计算字段
-      const enriched = {
-        ...q,
-        _moduleIndex: MODULE_ORDER.indexOf(q.module),
-        _difficultyWeight: DIFFICULTY_ORDER[q.difficulty],
-        _createdAt: q._createdAt || new Date().toISOString().split('T')[0]
-      };
-      
-      allQuestions.push(enriched);
-      
-      // 统计
-      stats.total++;
-      stats.byModule[q.module] = (stats.byModule[q.module] || 0) + 1;
-      stats.byType[q.type] = (stats.byType[q.type] || 0) + 1;
-      stats.byDifficulty[q.difficulty] = (stats.byDifficulty[q.difficulty] || 0) + 1;
-    }
-  }
-  
-  if (hasErrors) {
-    console.error('\n❌ Validation failed, aborting');
-    process.exit(1);
-  }
-  
-  // 排序：模块顺序 → 难度 → id
-  allQuestions.sort((a, b) => {
-    if (a._moduleIndex !== b._moduleIndex) return a._moduleIndex - b._moduleIndex;
-    if (a._difficultyWeight !== b._difficultyWeight) return a._difficultyWeight - b._difficultyWeight;
-    return a.id.localeCompare(b.id);
-  });
-  
-  // 生成最终 BANK（去除内部字段）
-  const BANK = allQuestions.map(({ _moduleIndex, _difficultyWeight, _createdAt, ...q }) => q);
-  
-  // 写入输出
-  const output = {
-    version: '2.0.0',
-    generatedAt: new Date().toISOString(),
-    totalQuestions: BANK.length,
-    statistics: stats,
-    questions: BANK
+}
+
+// 字段映射：options→choices, answer→correct
+allQuestions = allQuestions.map(q => {
+  const mapped = {
+    id: q.id,
+    topic: q.topic,
+    difficulty: q.difficulty,
+    question: q.question,
+    type: q.type || 'choice',
+    tags: q.tags || [],
+    explanation: q.explanation || ''
   };
-  
-  fs.writeFileSync(OUTPUT_FILE, JSON.stringify(output, null, 2));
-  console.log(`\n✅ Generated ${OUTPUT_FILE}`);
-  console.log(`   Total: ${stats.total} questions`);
-  console.log(`   By Module:`, stats.byModule);
-  console.log(`   By Type:`, stats.byType);
-  console.log(`   By Difficulty:`, stats.byDifficulty);
-  
-  return output;
+  if (q.options) mapped.choices = q.options;
+  if (q.answer !== undefined) mapped.correct = q.answer;
+  // 保留原始字段作为别名，双重保险
+  if (q.codeHint) mapped.codeHint = q.codeHint;
+  if (q.referenceSolution) mapped.referenceSolution = q.referenceSolution;
+  return mapped;
+});
+
+console.log(`\n=== 题库构建报告 ===`);
+modules.forEach(m => console.log(`  ${m.name}: ${m.count} 题`));
+console.log(`\n总计：${allQuestions.length} 题，${modules.length} 个模块\n`);
+
+if (allQuestions.length < 100) {
+  console.warn('警告：题数低于 100，请补充更多题目');
 }
 
-// 运行
-generateBank();
+const outputPath = path.join(distDir, 'bank.generated.js');
+const jsContent = `// Auto-generated by scripts/generate-bank.js — DO NOT EDIT\n` +
+  `// Total: ${allQuestions.length} questions across ${modules.length} modules\n` +
+  `// Generated: ${new Date().toISOString()}\n\n` +
+  `var BANK = ${JSON.stringify(allQuestions, null, 2)};\n` +
+  `window.BANK = BANK;\n` +
+  `var MODULES = ${JSON.stringify(modules, null, 2)};\n` +
+  `window.MODULES = MODULES;\n`;
+
+fs.writeFileSync(outputPath, jsContent, 'utf-8');
+console.log(`✅ 已生成：${outputPath} (${fs.statSync(outputPath).size} bytes)`);

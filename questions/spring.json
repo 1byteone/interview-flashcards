@@ -1,0 +1,233 @@
+[
+  {
+    "id": "spring-01",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring 的核心模块有哪些？",
+    "options": [
+      "Core、Bean、Context、AOP、JDBC、ORM、Web、Test",
+      "只有 Core",
+      "只有 MVC",
+      "没有模块"
+    ],
+    "answer": 0,
+    "explanation": "Spring Framework 核心模块：Core/Beans（IoC 容器）、Context（应用上下文）、AOP（面向切面）、JDBC（数据访问）、ORM（集成 Hibernate）、Web（MVC/WebFlux）、Test（测试支持）。",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "核心模块"
+    ]
+  },
+  {
+    "id": "spring-02",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring IoC 和 DI 分别是什么？",
+    "options": [
+      "IoC 控制反转（对象创建交给容器）；DI 依赖注入（属性/构造函数注入）",
+      "IoC 依赖注入，DI 控制反转",
+      "两者相同",
+      "两者都是手动创建对象"
+    ],
+    "answer": 0,
+    "explanation": "IoC（Inversion of Control）：控制反转，对象生命周期由容器管理而非 new。DI（Dependency Injection）：依赖注入，IoC 的实现方式（setter/构造函数/字段注入）。",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "IoC",
+      "DI"
+    ]
+  },
+  {
+    "id": "spring-03",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring Bean 的作用域有哪些？",
+    "options": [
+      "singleton、prototype、request、session、application、websocket",
+      "只有 singleton",
+      "只有 prototype",
+      "只有 request"
+    ],
+    "answer": 0,
+    "explanation": "singleton（单例，默认）、prototype（每次 new）、request（Web 每次请求）、session（每次会话）、application（ServletContext）、websocket（WebSocket 会话）。",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "Bean",
+      "作用域"
+    ]
+  },
+  {
+    "id": "spring-04",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring Bean 的生命周期？",
+    "options": [
+      "实例化→属性注入→Aware 回调→BeanPostProcessor→初始化→使用→销毁",
+      "只有实例化和销毁",
+      "只有属性注入",
+      "没有生命周期"
+    ],
+    "answer": 0,
+    "explanation": "1) 实例化（反射创建）；2) 属性注入（依赖注入）；3) Aware 回调（BeanNameAware 等）；4) BeanPostProcessor（前后置处理）；5) 初始化（@PostConstruct/init-method）；6) 使用；7) 销毁（@PreDestroy/destroy-method）。",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "Bean",
+      "生命周期"
+    ]
+  },
+  {
+    "id": "spring-05",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring AOP 的核心概念？",
+    "options": [
+      "Aspect（切面）、JoinPoint（连接点）、Advice（通知）、Pointcut（切点）、Weaving（织入）",
+      "只有 Aspect",
+      "只有 Advice",
+      "只有 Pointcut"
+    ],
+    "answer": 0,
+    "explanation": "Aspect：横切关注点的模块化；JoinPoint：程序执行点（方法调用）；Advice：在特定 JoinPoint 执行的动作（前置/后置/环绕/异常/返回）；Pointcut：匹配 JoinPoint 的表达式；Weaving：将 Aspect 应用到目标对象的过程。",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "AOP"
+    ]
+  },
+  {
+    "id": "spring-06",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring MVC 的执行流程？",
+    "options": [
+      "客户端请求→DispatcherServlet→HandlerMapping→Controller→ViewResolver→视图渲染",
+      "直接渲染视图",
+      "只有 Controller",
+      "只有 DispatcherServlet"
+    ],
+    "answer": 0,
+    "explanation": "1) 客户端发送 HTTP 请求；2) DispatcherServlet 接收；3) HandlerMapping 找到 Controller；4) Controller 处理业务逻辑；5) 返回 ModelAndView；6) ViewResolver 解析视图；7) 渲染返回客户端。",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "MVC"
+    ]
+  },
+  {
+    "id": "spring-07",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring 事务传播行为有哪些？",
+    "options": [
+      "REQUIRED/REQUIRES_NEW/SUPPORTS/NOT_SUPPORTED/MANDATORY/NEVER/NESTED",
+      "只有 REQUIRED",
+      "只有 SUPPORTS",
+      "没有传播行为"
+    ],
+    "answer": 0,
+    "explanation": "7 种传播行为：REQUIRED（有则加入，无则新建）、REQUIRES_NEW（挂起当前，新建）、SUPPORTS（有则加入，无则非事务）、NOT_SUPPORTED（非事务）、MANDATORY（必须有）、NEVER（必须非事务）、NESTED（嵌套事务，Savepoint）。",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "事务"
+    ]
+  },
+  {
+    "id": "spring-08",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring 自动装配的注解有哪些？",
+    "options": [
+      "@Autowired、@Resource、@Inject、@Qualifier",
+      "只有 @Autowired",
+      "只有 @Resource",
+      "只有 @Inject"
+    ],
+    "answer": 0,
+    "explanation": "@Autowired（Spring 默认按类型注入，required=true 找不到抛异常）；@Resource（JSR-250，按名称注入，找不到按类型）；@Inject（JSR-330，标准注入）；@Qualifier（指定注入名称）。",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "自动装配"
+    ]
+  },
+  {
+    "id": "spring-09",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring 循环依赖是什么？如何解决？",
+    "options": [
+      "三级缓存（singletonObjects/earlySingletonObjects/singletonFactories）；setter 注入可解决，构造器注入不可解决",
+      "构造器注入可解决",
+      "无法解决",
+      "只有 AOP 会有循环依赖"
+    ],
+    "answer": 0,
+    "explanation": "循环依赖：A 依赖 B，B 依赖 A。Spring 通过三级缓存解决。setter/字段注入可解决，构造器注入会抛异常。",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "循环依赖"
+    ]
+  },
+  {
+    "id": "spring-10",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring Boot 自动装配原理？",
+    "options": [
+      "@SpringBootConfiguration + @EnableAutoConfiguration + @ComponentScan；通过 spring.factories 加载自动配置类",
+      "只有 @SpringBootApplication",
+      "只有自动配置类",
+      "没有自动装配"
+    ],
+    "answer": 0,
+    "explanation": "@SpringBootApplication = @Configuration + @EnableAutoConfiguration + @ComponentScan。@EnableAutoConfiguration 通过 spring.factories 加载自动配置类，根据条件注解激活。",
+    "type": "choice",
+    "tags": [
+      "Spring Boot",
+      "自动装配"
+    ]
+  },
+  {
+    "id": "spring-11",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring Boot Starter 的作用？",
+    "options": [
+      "一站式依赖管理（如 spring-boot-starter-web 引入 spring-webmvc + tomcat + jackson）",
+      "只有日志功能",
+      "只有数据库功能",
+      "没有作用"
+    ],
+    "answer": 0,
+    "explanation": "Starter：解决依赖混乱，一个 starter 引入相关依赖集合。如 spring-boot-starter-web = spring-webmvc + tomcat + jackson + spring-boot-starter-tomcat。",
+    "type": "choice",
+    "tags": [
+      "Spring Boot",
+      "Starter"
+    ]
+  },
+  {
+    "id": "spring-12",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring 中 BeanFactory 和 ApplicationContext 的区别？",
+    "options": [
+      "BeanFactory（基础容器，延迟加载）；ApplicationContext（扩展容器，支持 AOP/事件/国际化/Web）",
+      "两者完全相同",
+      "ApplicationContext 功能更少",
+      "BeanFactory 支持事件"
+    ],
+    "answer": 0,
+    "explanation": "BeanFactory：基础 IoC 容器，延迟加载。ApplicationContext：扩展容器，饿汉加载，支持国际化、事件传播、AOP、Web 环境。",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "容器"
+    ]
+  }
+]

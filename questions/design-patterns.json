@@ -1,0 +1,288 @@
+[
+  {
+    "id": "design-01",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "设计模式分为哪三大类？",
+    "options": [
+      "创建型、结构型、行为型",
+      "只有创建型",
+      "只有结构型",
+      "只有行为型"
+    ],
+    "answer": 0,
+    "explanation": "23 种 GoF 设计模式分三类：创建型（单例/工厂/建造者/原型，控制对象创建）、结构型（适配器/装饰器/代理/组合/外观/桥接/享元，组合类/对象）、行为型（策略/观察者/责任链/模板方法/迭代器/命令/备忘录/状态/访问者/中介者/解释器，对象间通信）。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "分类"
+    ]
+  },
+  {
+    "id": "design-02",
+    "topic": "design-patterns",
+    "difficulty": "easy",
+    "question": "单例模式的 8 种写法，推荐哪种？",
+    "options": [
+      "饿汉、懒汉（同步）、双重检查锁（DCL）、静态内部类、枚举、静态代码块；推荐枚举或静态内部类",
+      "只有饿汉",
+      "只有懒汉",
+      "没有推荐"
+    ],
+    "answer": 0,
+    "explanation": "推荐：1) 枚举（防止反射/序列化破坏，最安全）；2) 静态内部类（延迟加载，线程安全，无同步开销）。DCL 需 volatile 防止指令重排。饿汉非延迟加载。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "单例"
+    ]
+  },
+  {
+    "id": "design-03",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "工厂方法和抽象工厂的区别？",
+    "options": [
+      "工厂方法：一个工厂对应一个产品；抽象工厂：一个工厂对应多个相关产品族",
+      "两者相同",
+      "抽象工厂只有一个产品",
+      "工厂方法有多个产品"
+    ],
+    "answer": 0,
+    "explanation": "工厂方法：定义工厂接口，每个产品对应一个具体工厂（如 LoggerFactory + FileLoggerFactory/ConsoleLoggerFactory）。抽象工厂：定义工厂接口，每个工厂族对应一个具体工厂（如 GUIFactory + WindowsFactory/MacFactory 生产 Button+TextField）。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "工厂"
+    ]
+  },
+  {
+    "id": "design-04",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "策略模式的应用场景？",
+    "options": [
+      "算法族（排序/支付/促销策略），可互换，避免多重条件分支（if-else）",
+      "只有排序算法",
+      "只有支付",
+      "没有应用场景"
+    ],
+    "answer": 0,
+    "explanation": "策略模式：定义算法族接口，每个算法封装成独立类，上下文持有策略接口引用，运行时切换策略。适用：支付方式选择、促销计算、排序算法、日志级别。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "策略模式"
+    ]
+  },
+  {
+    "id": "design-05",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "观察者模式（发布-订阅）的区别和适用场景？",
+    "options": [
+      "观察者（同步、直接引用，如 Java Observer）；发布-订阅（异步、消息队列解耦）；适用事件系统、日志、消息通知",
+      "两者完全相同",
+      "只有观察者",
+      "只有发布-订阅"
+    ],
+    "answer": 0,
+    "explanation": "观察者：主题直接通知观察者（同步调用）。发布-订阅：通过消息代理（MQ/EventBus），发布者和订阅者完全解耦（异步）。Java 内置 Observer/Observable（已废弃）。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "观察者"
+    ]
+  },
+  {
+    "id": "design-06",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "代理模式（静态/动态）的区别？",
+    "options": [
+      "静态：编译时生成代理类（JDK 动态代理基于接口、CGLIB 基于继承）",
+      "静态代理运行生成",
+      "只有静态代理",
+      "动态代理只能代理接口"
+    ],
+    "answer": 0,
+    "explanation": "静态代理：手动编写代理类（实现接口/继承），编译期确定。动态代理：运行期生成（JDK 动态代理基于接口 + InvocationHandler；CGLIB 基于子类 + MethodInterceptor）。Spring AOP 默认 JDK 动态代理，无接口时用 CGLIB。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "代理"
+    ]
+  },
+  {
+    "id": "design-07",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "装饰器模式和代理模式的区别？",
+    "options": [
+      "装饰器：增强功能（如 IO 流层层包装），不改变接口；代理：控制访问（权限/延迟），可改变行为",
+      "两者完全相同",
+      "装饰器控制访问",
+      "代理只增强功能"
+    ],
+    "answer": 0,
+    "explanation": "装饰器：透明增强，不改变目标接口，可多层嵌套（如 BufferedInputStream 包装 FileInputStream）。代理：控制访问，可以改变行为（如事务代理、延迟加载）。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "装饰器"
+    ]
+  },
+  {
+    "id": "design-08",
+    "topic": "design-patterns",
+    "difficulty": "easy",
+    "question": "适配器模式和桥接模式的区别？",
+    "options": [
+      "适配器：接口不兼容时转换（已有系统集成）；桥接：抽象与实现分离（维度扩展）",
+      "两者相同",
+      "适配器分离维度",
+      "桥接转换接口"
+    ],
+    "answer": 0,
+    "explanation": "适配器：将不兼容的接口转换为目标接口（如 USB-C 转 HDMI）。桥接：将抽象部分与实现部分解耦，独立变化（如形状抽象 + 颜色实现，可任意组合）。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "适配器",
+      "桥接"
+    ]
+  },
+  {
+    "id": "design-09",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "建造者模式（Builder）和工厂模式的区别？",
+    "options": [
+      "Builder：分步构建复杂对象，参数多时使用；工厂：创建对象，参数少",
+      "两者相同",
+      "Builder 用于简单对象",
+      "工厂用于复杂对象"
+    ],
+    "answer": 0,
+    "explanation": "建造者：分步构建复杂对象，适合参数多、构建过程复杂（如 StringBuilder、Lombok @Builder）。工厂：创建对象，适合对象创建逻辑复杂或需要延迟选择具体类型。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "Builder"
+    ]
+  },
+  {
+    "id": "design-10",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "责任链模式（Chain of Responsibility）的实现？",
+    "options": [
+      "Handler 链，每个节点处理或传递；适用审批、过滤器链、日志级别",
+      "只能一个 Handler",
+      "必须所有 Handler 都处理",
+      "没有传递机制"
+    ],
+    "answer": 0,
+    "explanation": "责任链：抽象 Handler + 具体 Handler 组成链表，请求沿链传递，每个节点决定处理或转发。适用：审批流程、Servlet Filter、Spring Interceptor、日志系统。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "责任链"
+    ]
+  },
+  {
+    "id": "design-11",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "模板方法模式是什么？适用场景？",
+    "options": [
+      "定义算法骨架（抽象类），子类实现具体步骤；适用流程固定、步骤可变（如 JUnit/Spring IOC）",
+      "每个步骤都固定",
+      "没有抽象类",
+      "没有适用场景"
+    ],
+    "answer": 0,
+    "explanation": "模板方法：抽象类定义算法骨架（final 方法），具体步骤交给子类实现。适用：流程固定、细节变化的场景（如 JUnit TestCase）。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "模板方法"
+    ]
+  },
+  {
+    "id": "design-12",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "组合模式（Composite）的实现？",
+    "options": [
+      "树形结构统一处理（Component 接口 + Leaf/Composite 子类），客户端无需区分叶子和组合",
+      "只有叶子节点",
+      "只有组合节点",
+      "两者必须区分"
+    ],
+    "answer": 0,
+    "explanation": "组合模式：Component（抽象组件）+ Leaf（叶子）+ Composite（组合）。客户端统一使用 Component 接口，无需区分叶子和组合。适用：文件系统、菜单树。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "组合模式"
+    ]
+  },
+  {
+    "id": "design-13",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "享元模式（Flyweight）的实现？",
+    "options": [
+      "共享对象池（内部状态共享 + 外部状态区分），减少对象创建（如字符串常量池、数据库连接池）",
+      "所有对象都共享",
+      "没有外部状态",
+      "只用于不可变对象"
+    ],
+    "answer": 0,
+    "explanation": "享元模式：将对象分为内部状态（共享，如字符）和外部状态（不共享，如字体/颜色）。通过工厂管理对象池。适用：字符串常量池、数据库连接池。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "享元模式"
+    ]
+  },
+  {
+    "id": "design-14",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "外观模式（Facade）是什么？适用场景？",
+    "options": [
+      "统一接口封装复杂子系统，客户端只需调用简单接口；适用简化第三方 SDK 调用",
+      "直接调用子系统",
+      "没有子系统的概念",
+      "外观模式就是代理模式"
+    ],
+    "answer": 0,
+    "explanation": "外观模式：提供一个统一的高级接口，封装底层复杂子系统。客户端无需了解子系统细节。适用：简化第三方库调用。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "外观模式"
+    ]
+  },
+  {
+    "id": "design-15",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "备忘录模式（Memento）的实现？",
+    "options": [
+      "保存对象状态快照（Originator + Memento + Caretaker），支持撤销/恢复",
+      "没有状态保存",
+      "只有 Originator",
+      "只有 Caretaker"
+    ],
+    "answer": 0,
+    "explanation": "备忘录模式：Originator（创建/恢复快照）+ Memento（快照对象）+ Caretaker（管理快照）。适用：撤销/恢复（Ctrl+Z）、编辑器历史记录、游戏存档。",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "备忘录模式"
+    ]
+  }
+]

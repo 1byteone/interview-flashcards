@@ -4,131 +4,268 @@
     "topic": "core",
     "difficulty": "easy",
     "question": "Java 中 final 关键字修饰变量、方法、类分别有什么作用？",
-    "options": ["变量不可变且不可重新赋值、方法不可重写、类不可继承", "变量不可变但可重新赋值、方法不可重写、类不可继承", "变量可变、方法不可重载、类不可实例化", "变量不可变、方法不可重载、类不可继承"],
+    "options": [
+      "变量不可变且不可重新赋值、方法不可重写、类不可继承",
+      "变量不可变但可重新赋值、方法不可重写、类不可继承",
+      "变量可变、方法不可重载、类不可实例化",
+      "变量不可变、方法不可重载、类不可继承"
+    ],
     "answer": 0,
     "explanation": "final 变量不可变（基本类型值不变、引用地址不变）；final 方法不可被子类重写；final 类不可被继承（如 String）。",
     "type": "choice",
-    "tags": ["基础语法", "final"]
+    "tags": [
+      "基础语法",
+      "final"
+    ]
   },
   {
     "id": "core-02",
     "topic": "core",
     "difficulty": "easy",
     "question": "== 和 equals() 的区别是什么？",
-    "options": ["== 比较引用，equals 比较内容；但 String 重写后 equals 比较内容", "== 比较内容，equals 比较引用", "两者都只比较引用", "两者都只比较内容"],
+    "options": [
+      "== 比较引用，equals 比较内容；但 String 重写后 equals 比较内容",
+      "== 比较内容，equals 比较引用",
+      "两者都只比较引用",
+      "两者都只比较内容"
+    ],
     "answer": 0,
     "explanation": "== 对于基本类型比较值，对于引用类型比较内存地址；equals() 默认比较引用（Object 实现），但 String、Integer 等重写后比较内容。",
     "type": "choice",
-    "tags": ["基础语法", "equals"]
+    "tags": [
+      "基础语法",
+      "equals"
+    ]
   },
   {
     "id": "core-03",
     "topic": "core",
     "difficulty": "medium",
     "question": "String、StringBuffer、StringBuilder 的区别？",
-    "options": ["String 不可变、StringBuffer 可变且线程安全、StringBuilder 可变但线程不安全", "String 可变、StringBuffer 不可变、StringBuilder 可变", "三者都不可变", "String 不可变、StringBuffer 线程不安全、StringBuilder 线程安全"],
+    "options": [
+      "String 不可变、StringBuffer 可变且线程安全、StringBuilder 可变但线程不安全",
+      "String 可变、StringBuffer 不可变、StringBuilder 可变",
+      "三者都不可变",
+      "String 不可变、StringBuffer 线程不安全、StringBuilder 线程安全"
+    ],
     "answer": 0,
     "explanation": "String 不可变（每次修改创建新对象）；StringBuffer 可变且方法同步（线程安全）；StringBuilder 可变但方法不同步（性能更高，单线程用）。",
     "type": "choice",
-    "tags": ["String", "线程安全"]
+    "tags": [
+      "String",
+      "线程安全"
+    ]
   },
   {
     "id": "core-04",
     "topic": "core",
     "difficulty": "easy",
     "question": "Java 8 中接口可以有哪些新特性？",
-    "options": ["默认方法、静态方法、私有方法", "只可以有抽象方法", "只可以有静态常量", "可以有构造方法"],
+    "options": [
+      "默认方法、静态方法、私有方法",
+      "只可以有抽象方法",
+      "只可以有静态常量",
+      "可以有构造方法"
+    ],
     "answer": 0,
     "explanation": "Java 8 引入：default 默认方法（提供默认实现）、static 静态方法（工具方法）、private 私有方法（代码复用）。",
     "type": "choice",
-    "tags": ["Java 8", "接口"]
+    "tags": [
+      "Java 8",
+      "接口"
+    ]
   },
   {
     "id": "core-05",
     "topic": "core",
     "difficulty": "medium",
     "question": "Java 异常体系结构：Error 和 Exception 的区别？",
-    "options": ["Error 是系统级错误、Exception 是程序可捕获的异常；Exception 分 checked 和 unchecked", "Error 可捕获、Exception 不可捕获", "两者都可捕获", "Error 继承 Exception"],
+    "options": [
+      "Error 是系统级错误、Exception 是程序可捕获的异常；Exception 分 checked 和 unchecked",
+      "Error 可捕获、Exception 不可捕获",
+      "两者都可捕获",
+      "Error 继承 Exception"
+    ],
     "answer": 0,
     "explanation": "Error（如 OutOfMemoryError）是 JVM 层面的严重问题，程序不应捕获；Exception 是程序逻辑异常，分为 checked（必须处理）和 unchecked（RuntimeException）。",
     "type": "choice",
-    "tags": ["异常", "Error", "Exception"]
+    "tags": [
+      "异常",
+      "Error",
+      "Exception"
+    ]
   },
   {
     "id": "core-06",
     "topic": "core",
     "difficulty": "medium",
     "question": "checked Exception 和 unchecked Exception 分别有哪些代表？",
-    "options": ["checked: IOException, SQLException；unchecked: NullPointerException, ClassCastException", "checked: NullPointerException；unchecked: IOException", "所有异常都是 checked", "所有异常都是 unchecked"],
+    "options": [
+      "checked: IOException, SQLException；unchecked: NullPointerException, ClassCastException",
+      "checked: NullPointerException；unchecked: IOException",
+      "所有异常都是 checked",
+      "所有异常都是 unchecked"
+    ],
     "answer": 0,
     "explanation": "checked（编译时检查，必须 catch/throws）：IOException, SQLException, ClassNotFoundException；unchecked（运行时，可选处理）：NullPointerException, ClassCastException, IllegalArgumentException。",
     "type": "choice",
-    "tags": ["异常", "checked", "unchecked"]
+    "tags": [
+      "异常",
+      "checked",
+      "unchecked"
+    ]
   },
   {
     "id": "core-07",
     "topic": "core",
     "difficulty": "easy",
     "question": "Java 中抽象类和接口的核心区别？",
-    "options": ["抽象类可有具体方法/字段/构造器，接口只能有抽象方法（Java 8+ 可有 default/static）；类单继承接口多实现", "接口可以有构造方法、抽象类不可以", "抽象类只能有抽象方法", "接口可以有实例变量"],
+    "options": [
+      "抽象类可有具体方法/字段/构造器，接口只能有抽象方法（Java 8+ 可有 default/static）；类单继承接口多实现",
+      "接口可以有构造方法、抽象类不可以",
+      "抽象类只能有抽象方法",
+      "接口可以有实例变量"
+    ],
     "answer": 0,
     "explanation": "抽象类：可以有具体方法、字段、构造器、非 public 方法，单继承；接口：Java 8 前只有抽象方法，8+ 有 default/static/private，可以有静态常量，多实现。",
     "type": "choice",
-    "tags": ["抽象类", "接口", "OOP"]
+    "tags": [
+      "抽象类",
+      "接口",
+      "OOP"
+    ]
   },
   {
     "id": "core-08",
     "topic": "core",
     "difficulty": "medium",
     "question": "Java 泛型中的 Type Erasure 是什么？为什么会有类型擦除？",
-    "options": ["编译器把泛型类型信息擦除为 Object/边界类型，保证向后兼容旧 JVM；运行时无泛型信息", "泛型在运行时保留完整类型信息", "Type Erasure 是运行时错误", "为了性能优化而引入的类型擦除"],
+    "options": [
+      "编译器把泛型类型信息擦除为 Object/边界类型，保证向后兼容旧 JVM；运行时无泛型信息",
+      "泛型在运行时保留完整类型信息",
+      "Type Erasure 是运行时错误",
+      "为了性能优化而引入的类型擦除"
+    ],
     "answer": 0,
     "explanation": "Java 泛型是编译期特性，编译器擦除类型参数为 Object（无界）或边界类型，插入转型代码。原因：保证与旧版 Java 字节码兼容。",
     "type": "choice",
-    "tags": ["泛型", "Type Erasure"]
+    "tags": [
+      "泛型",
+      "Type Erasure"
+    ]
   },
   {
     "id": "core-09",
     "topic": "core",
     "difficulty": "medium",
     "question": "Java 反射是什么？优缺点？",
-    "options": ["运行时动态获取类信息/调用方法；优点灵活、缺点性能差、破坏封装、增加维护成本", "编译时获取类信息、性能好", "只能获取 public 方法", "反射会破坏类型安全但性能最优"],
+    "options": [
+      "运行时动态获取类信息/调用方法；优点灵活、缺点性能差、破坏封装、增加维护成本",
+      "编译时获取类信息、性能好",
+      "只能获取 public 方法",
+      "反射会破坏类型安全但性能最优"
+    ],
     "answer": 0,
     "explanation": "反射（java.lang.reflect）允许运行时获取 Class/Method/Field 并调用。优点：框架/动态代理/注解处理；缺点：性能开销（缓存可缓解）、安全检查、可读性差。",
     "type": "choice",
-    "tags": ["反射", "动态"]
+    "tags": [
+      "反射",
+      "动态"
+    ]
   },
   {
     "id": "core-10",
     "topic": "core",
     "difficulty": "easy",
     "question": "Java 中基本数据类型有哪些？各自占用字节数？",
-    "options": ["byte(1), short(2), int(4), long(8), float(4), double(8), char(2), boolean(1)", "byte(2), short(1), int(4), long(8), float(8), double(4), char(2), boolean(1)", "byte(1), short(2), int(4), long(8), float(8), double(4), char(1), boolean(1)", "所有都是 4 字节"],
+    "options": [
+      "byte(1), short(2), int(4), long(8), float(4), double(8), char(2), boolean(1)",
+      "byte(2), short(1), int(4), long(8), float(8), double(4), char(2), boolean(1)",
+      "byte(1), short(2), int(4), long(8), float(8), double(4), char(1), boolean(1)",
+      "所有都是 4 字节"
+    ],
     "answer": 0,
     "explanation": "byte=1, short=2, char=2, int/float=4, long/double=8。boolean 在 JVM 规范中未明确，但通常按 byte 处理。",
     "type": "choice",
-    "tags": ["基础语法", "数据类型"]
+    "tags": [
+      "基础语法",
+      "数据类型"
+    ]
   },
   {
     "id": "core-11",
     "topic": "core",
     "difficulty": "medium",
     "question": "Java 自动拆箱/装箱是什么？底层如何实现？",
-    "options": ["编译器自动在基本类型与包装类间转换；底层调用包装类的 valueOf/xxxValue 方法", "手动必须转换；调用 new Integer()", "运行时自动转换", "只能单向转换"],
+    "options": [
+      "编译器自动在基本类型与包装类间转换；底层调用包装类的 valueOf/xxxValue 方法",
+      "手动必须转换；调用 new Integer()",
+      "运行时自动转换",
+      "只能单向转换"
+    ],
     "answer": 0,
     "explanation": "装箱：基本类型 → 包装类（Integer.valueOf），拆箱：包装类 → 基本类型（Integer.intValue）。编译器自动插入，但注意缓存范围（IntegerCache: -128~127）。",
     "type": "choice",
-    "tags": ["自动装箱", "包装类"]
+    "tags": [
+      "自动装箱",
+      "包装类"
+    ]
   },
   {
     "id": "core-12",
     "topic": "core",
     "difficulty": "easy",
     "question": "Java 中 public、protected、default、private 的访问权限范围？",
-    "options": ["public(所有)、protected(包+子类)、default(同包)、private(同类)", "public(同类)、protected(所有)、default(同包)、private(子类)", "public(子类)、protected(所有)、default(同包)、private(同类)", "public(所有)、protected(同类)、default(所有)、private(子类)"],
+    "options": [
+      "public(所有)、protected(包+子类)、default(同包)、private(同类)",
+      "public(同类)、protected(所有)、default(同包)、private(子类)",
+      "public(子类)、protected(所有)、default(同包)、private(同类)",
+      "public(所有)、protected(同类)、default(所有)、private(子类)"
+    ],
     "answer": 0,
     "explanation": "public：任何地方；protected：同包 + 子类；default（不写）：同包；private：仅当前类（含内部类）。接口方法默认 public。",
     "type": "choice",
-    "tags": ["访问控制", "权限"]
+    "tags": [
+      "访问控制",
+      "权限"
+    ]
+  },
+  {
+    "id": "core-13",
+    "topic": "core",
+    "difficulty": "medium",
+    "question": "Java 中 == 和 equals 的区别？",
+    "options": [
+      "== 比较引用地址，equals 比较内容；但 String 重写了 equals",
+      "== 和 equals 都只比较引用",
+      "== 比较内容，equals 比较引用",
+      "两者完全相同"
+    ],
+    "answer": 0,
+    "explanation": "基本类型 == 比较值；引用类型 == 比较内存地址。equals() 默认比较引用（Object 实现），但 String、Integer 重写后比较内容。",
+    "type": "choice",
+    "tags": [
+      "基础语法",
+      "equals"
+    ]
+  },
+  {
+    "id": "core-14",
+    "topic": "core",
+    "difficulty": "medium",
+    "question": "Java 中 String 为什么不可变？",
+    "options": [
+      "安全（线程安全/缓存 hashcode/字符串常量池）",
+      "性能更好",
+      "为了简化设计",
+      "为了支持多线程"
+    ],
+    "answer": 0,
+    "explanation": "String 不可变的三大原因：1) 线程安全（常量共享无需同步）；2) 缓存 hashCode（字符串常量池）；3) 安全（如网络密码不会被篡改）。",
+    "type": "choice",
+    "tags": [
+      "String",
+      "不可变"
+    ]
   }
 ]

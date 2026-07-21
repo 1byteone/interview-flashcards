@@ -4,131 +4,286 @@
     "topic": "concurrency",
     "difficulty": "medium",
     "question": "Java 线程状态有哪些？",
-    "options": ["NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED", "START, RUNNING, STOP, EXIT", "READY, RUNNING, WAITING, BLOCKED, DEAD", "INIT, ACTIVE, SUSPENDED, RESUMED, DEAD"],
+    "options": [
+      "NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED",
+      "START, RUNNING, STOP, EXIT",
+      "READY, RUNNING, WAITING, BLOCKED, DEAD",
+      "INIT, ACTIVE, SUSPENDED, RESUMED, DEAD"
+    ],
     "answer": 0,
     "explanation": "Thread.State 枚举：NEW（新建）、RUNNABLE（运行/等待 CPU）、BLOCKED（等待 synchronized 锁）、WAITING（Object.wait/Thread.join/LockSupport.park）、TIMED_WAITING（sleep/wait/join 带超时）、TERMINATED（结束）。",
     "type": "choice",
-    "tags": ["线程", "状态"]
+    "tags": [
+      "线程",
+      "状态"
+    ]
   },
   {
     "id": "concurrency-02",
     "topic": "concurrency",
     "difficulty": "medium",
     "question": "synchronized 和 ReentrantLock 的区别？",
-    "options": ["synchronized 是 JVM 关键字，自动释放；ReentrantLock 是 API，需手动 lock/unlock；后者支持公平锁、条件变量、tryLock", "两者完全相同", "ReentrantLock 不能中断等待线程", "synchronized 可以设置超时时间"],
+    "options": [
+      "synchronized 是 JVM 关键字，自动释放；ReentrantLock 是 API，需手动 lock/unlock；后者支持公平锁、条件变量、tryLock",
+      "两者完全相同",
+      "ReentrantLock 不能中断等待线程",
+      "synchronized 可以设置超时时间"
+    ],
     "answer": 0,
     "explanation": "synchronized：JVM 层面，自动加锁/释放，不可中断，非公平。ReentrantLock：API 层面，必须 try-finally 释放，支持公平/非公平、tryLock 超时、Condition 多路等待、可中断。",
     "type": "choice",
-    "tags": ["synchronized", "ReentrantLock", "锁"]
+    "tags": [
+      "synchronized",
+      "ReentrantLock",
+      "锁"
+    ]
   },
   {
     "id": "concurrency-03",
     "topic": "concurrency",
     "difficulty": "hard",
     "question": "volatile 关键字保证什么？不保证什么？",
-    "options": ["保证可见性和有序性；不保证原子性", "保证原子性、可见性、有序性", "保证可见性但不保证有序性", "保证原子性但不保证可见性"],
+    "options": [
+      "保证可见性和有序性；不保证原子性",
+      "保证原子性、可见性、有序性",
+      "保证可见性但不保证有序性",
+      "保证原子性但不保证可见性"
+    ],
     "answer": 0,
     "explanation": "volatile：1) 可见性（写后其他线程立即可见）；2) 有序性（禁止指令重排）。不保证原子性（如 i++）。",
     "type": "choice",
-    "tags": ["volatile", "线程安全"]
+    "tags": [
+      "volatile",
+      "线程安全"
+    ]
   },
   {
     "id": "concurrency-04",
     "topic": "concurrency",
     "difficulty": "hard",
     "question": "Java 内存模型（JMM）中 happens-before 规则有哪些？",
-    "options": ["程序顺序规则、锁规则、volatile 规则、线程 start/join、传递性", "只有程序顺序规则", "只有 volatile 规则", "没有规则"],
+    "options": [
+      "程序顺序规则、锁规则、volatile 规则、线程 start/join、传递性",
+      "只有程序顺序规则",
+      "只有 volatile 规则",
+      "没有规则"
+    ],
     "answer": 0,
     "explanation": "happens-before 规则：1) 程序顺序：单线程内前面的操作 happens-before 后面的；2) 锁：unlock happens-before 后续 lock；3) volatile：写 happens-before 读；4) 线程 start/join；5) 传递性。",
     "type": "choice",
-    "tags": ["JMM", "happens-before"]
+    "tags": [
+      "JMM",
+      "happens-before"
+    ]
   },
   {
     "id": "concurrency-05",
     "topic": "concurrency",
     "difficulty": "hard",
     "question": "生产者-消费者问题的经典实现方式？",
-    "options": ["wait/notify、BlockingQueue、Condition", "仅用 synchronized", "仅用 sleep", "仅用 Thread"],
+    "options": [
+      "wait/notify、BlockingQueue、Condition",
+      "仅用 synchronized",
+      "仅用 sleep",
+      "仅用 Thread"
+    ],
     "answer": 0,
     "explanation": "三种经典方式：1) Object.wait()/notify() + synchronized；2) BlockingQueue（ArrayBlockingQueue、LinkedBlockingQueue）；3) ReentrantLock + Condition（更灵活的多路通知）。",
     "type": "choice",
-    "tags": ["生产者消费者", "阻塞队列"]
+    "tags": [
+      "生产者消费者",
+      "阻塞队列"
+    ]
   },
   {
     "id": "concurrency-06",
     "topic": "concurrency",
     "difficulty": "medium",
     "question": "ThreadLocal 的原理？适用场景？",
-    "options": ["每个线程持有独立副本（ThreadLocalMap）；适用于连接池、Session 管理、日期格式化等线程隔离数据", "共享全局变量", "线程间通信机制", "线程优先级控制"],
+    "options": [
+      "每个线程持有独立副本（ThreadLocalMap）；适用于连接池、Session 管理、日期格式化等线程隔离数据",
+      "共享全局变量",
+      "线程间通信机制",
+      "线程优先级控制"
+    ],
     "answer": 0,
     "explanation": "ThreadLocal：每个线程有自己的变量副本，通过 ThreadLocalMap 存储。适用：数据库连接、SimpleDateFormat、用户会话。注意：线程池中使用后必须 remove() 防止内存泄漏。",
     "type": "choice",
-    "tags": ["ThreadLocal", "线程隔离"]
+    "tags": [
+      "ThreadLocal",
+      "线程隔离"
+    ]
   },
   {
     "id": "concurrency-07",
     "topic": "concurrency",
     "difficulty": "hard",
     "question": "AQS（AbstractQueuedSynchronizer）的核心原理？",
-    "options": ["CLH 双向队列 + int state；acquire 入队等待，release 唤醒后继节点", "基于 HashMap 的队列", "基于数组的栈", "基于链表的双向循环队列"],
+    "options": [
+      "CLH 双向队列 + int state；acquire 入队等待，release 唤醒后继节点",
+      "基于 HashMap 的队列",
+      "基于数组的栈",
+      "基于链表的双向循环队列"
+    ],
     "answer": 0,
     "explanation": "AQS 是 JUC 核心：内部有 CLH 变体双向队列 + volatile int state。acquire() 尝试 setState，失败则入队等待；release() 修改 state 并唤醒后继节点。ReentrantLock、Semaphore、CountDownLatch 都基于 AQS。",
     "type": "choice",
-    "tags": ["AQS", "JUC"]
+    "tags": [
+      "AQS",
+      "JUC"
+    ]
   },
   {
     "id": "concurrency-08",
     "topic": "concurrency",
     "difficulty": "medium",
     "question": "CountDownLatch 和 CyclicBarrier 的区别？",
-    "options": ["CountDownLatch 一次性倒计时（不可重置）；CyclicBarrier 可重复使用，等待 N 个线程到齐后同时执行", "两者完全相同", "CountDownLatch 可重复使用", "CyclicBarrier 不可重置"],
+    "options": [
+      "CountDownLatch 一次性倒计时（不可重置）；CyclicBarrier 可重复使用，等待 N 个线程到齐后同时执行",
+      "两者完全相同",
+      "CountDownLatch 可重复使用",
+      "CyclicBarrier 不可重置"
+    ],
     "answer": 0,
     "explanation": "CountDownLatch：一个或多个线程等待 N 个事件完成（如等待子任务完成），countDown 递减到 0 后放行。CyclicBarrier：N 个线程互相等待到齐后一起执行，可重复使用。",
     "type": "choice",
-    "tags": ["CountDownLatch", "CyclicBarrier"]
+    "tags": [
+      "CountDownLatch",
+      "CyclicBarrier"
+    ]
   },
   {
     "id": "concurrency-09",
     "topic": "concurrency",
     "difficulty": "hard",
     "question": "死锁产生的四个必要条件？如何避免？",
-    "options": ["互斥、持有且等待、不可剥夺、循环等待；破坏任一条件即可避免", "只需两个条件", "三个条件", "不需要任何条件"],
+    "options": [
+      "互斥、持有且等待、不可剥夺、循环等待；破坏任一条件即可避免",
+      "只需两个条件",
+      "三个条件",
+      "不需要任何条件"
+    ],
     "answer": 0,
     "explanation": "死锁四条件：1) 互斥；2) 持有且等待；3) 不可剥夺；4) 循环等待。避免策略：破坏任一条件——如按固定顺序加锁（破坏循环等待）、统一申请所有资源（破坏持有且等待）、使用 tryLock 超时（破坏不可剥夺）。",
     "type": "choice",
-    "tags": ["死锁", "并发"]
+    "tags": [
+      "死锁",
+      "并发"
+    ]
   },
   {
     "id": "concurrency-10",
     "topic": "concurrency",
     "difficulty": "medium",
     "question": "Java 线程池的核心参数？",
-    "options": ["corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, handler, threadFactory", "只有 corePoolSize 和 maximumPoolSize", "只有 workQueue", "只有 handler"],
+    "options": [
+      "corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, handler, threadFactory",
+      "只有 corePoolSize 和 maximumPoolSize",
+      "只有 workQueue",
+      "只有 handler"
+    ],
     "answer": 0,
     "explanation": "ThreadPoolExecutor 七大参数：1) corePoolSize 核心线程数；2) maximumPoolSize 最大线程数；3) keepAliveTime 空闲线程存活时间；4) unit 时间单位；5) workQueue 工作队列；6) handler 拒绝策略；7) threadFactory 线程工厂。",
     "type": "choice",
-    "tags": ["线程池", "ThreadPoolExecutor"]
+    "tags": [
+      "线程池",
+      "ThreadPoolExecutor"
+    ]
   },
   {
     "id": "concurrency-11",
     "topic": "concurrency",
     "difficulty": "hard",
     "question": "CAS 是什么？ABA 问题如何解决？",
-    "options": ["Compare And Swap 乐观锁；ABA 问题用 AtomicStampedReference（版本号）解决", "CAS 是悲观锁；用 synchronized 解决", "CAS 是悲观锁；ABA 无法解决", "CAS 是乐观锁；用 wait/notify 解决"],
+    "options": [
+      "Compare And Swap 乐观锁；ABA 问题用 AtomicStampedReference（版本号）解决",
+      "CAS 是悲观锁；用 synchronized 解决",
+      "CAS 是悲观锁；ABA 无法解决",
+      "CAS 是乐观锁；用 wait/notify 解决"
+    ],
     "answer": 0,
     "explanation": "CAS：比较并交换，无锁乐观锁。ABA 问题：值从 A→B→A，CAS 认为没变化。解决：AtomicStampedReference（带版本号的 CAS）或 AtomicMarkableReference。",
     "type": "choice",
-    "tags": ["CAS", "ABA", "乐观锁"]
+    "tags": [
+      "CAS",
+      "ABA",
+      "乐观锁"
+    ]
   },
   {
     "id": "concurrency-12",
     "topic": "concurrency",
     "difficulty": "medium",
     "question": "Executors 创建的四种线程池分别是什么？各有什么风险？",
-    "options": ["newFixedThreadPool（固定大小）、newSingleThreadExecutor（单线程）、newCachedThreadPool（无限缓存）、newScheduledThreadPool（定时）；风险：OOM、CPU 满载", "只有 FixedThreadPool", "只有 SingleThreadExecutor", "没有风险"],
+    "options": [
+      "newFixedThreadPool（固定大小）、newSingleThreadExecutor（单线程）、newCachedThreadPool（无限缓存）、newScheduledThreadPool（定时）；风险：OOM、CPU 满载",
+      "只有 FixedThreadPool",
+      "只有 SingleThreadExecutor",
+      "没有风险"
+    ],
     "answer": 0,
     "explanation": "四种：Fixed（队列无界可能 OOM）、Single（同上）、Cached（线程无限创建可能 OOM/CPU 满载）、Scheduled（同上）。生产环境建议直接 new ThreadPoolExecutor 显式指定参数。",
     "type": "choice",
-    "tags": ["线程池", "Executors"]
+    "tags": [
+      "线程池",
+      "Executors"
+    ]
+  },
+  {
+    "id": "concurrency-13",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "ReentrantLock 的公平锁和非公平锁的区别？",
+    "options": [
+      "公平锁按等待时间排队（FIFO），非公平锁允许插队（性能更好，吞吐量更高）",
+      "两者完全相同",
+      "公平锁性能更好",
+      "非公平锁绝对公平"
+    ],
+    "answer": 0,
+    "explanation": "公平锁：等待队列中等待时间最长的线程先获取锁（FIFO，避免饥饿但吞吐量低）。非公平锁：允许新来的线程插队（吞吐量高，但可能造成饥饿）。默认非公平。",
+    "type": "choice",
+    "tags": [
+      "ReentrantLock",
+      "公平锁"
+    ]
+  },
+  {
+    "id": "concurrency-14",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "ReadWriteLock 的原理？适用场景？",
+    "options": [
+      "读写分离锁（读共享、写独占），提高读多写少场景的并发度",
+      "只有读锁",
+      "只有写锁",
+      "读写都独占"
+    ],
+    "answer": 0,
+    "explanation": "ReadWriteLock：读锁共享（多个线程同时读），写锁独占（只有一个线程写）。适用：读多写少场景（缓存、配置中心）。注意：写饥饿问题。",
+    "type": "choice",
+    "tags": [
+      "ReadWriteLock",
+      "读写锁"
+    ]
+  },
+  {
+    "id": "concurrency-15",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "StampedLock 是什么？与 ReadWriteLock 的区别？",
+    "options": [
+      "乐观读锁（Optimistic Reading）+ 悲观读锁 + 写锁；性能优于 ReadWriteLock，但不支持重入",
+      "只有悲观锁",
+      "只有读锁",
+      "与 ReadWriteLock 完全相同"
+    ],
+    "answer": 0,
+    "explanation": "StampedLock（Java 8）：三种模式——写锁（排他）、悲观读锁（共享）、乐观读锁（无锁，通过 validate 校验）。性能优于 ReadWriteLock，但不支持重入、不支持 Condition。",
+    "type": "choice",
+    "tags": [
+      "StampedLock",
+      "锁"
+    ]
   }
 ]

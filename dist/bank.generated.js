@@ -1,1772 +1,2403 @@
-const BANK = [
-  {
-    id: "algo-binary-search",
-    topic: "算法",
-    difficulty: "简单",
-    question: "手写二分查找",
-    choices: [],
-    correct: "双指针 low/high + mid + 比较",
-    type: "code",
-    codeHint: "// low=0, high=len-1\n// mid = (low+high)/2\n// 等于返回 mid，大于找左，小于找右",
-    referenceSolution: "public int binarySearch(int[] arr, int target) {\n  int low = 0, high = arr.length - 1;\n  while (low <= high) {\n    int mid = low + (high - low) / 2;\n    if (arr[mid] == target) return mid;\n    else if (arr[mid] < target) low = mid + 1;\n    else high = mid - 1;\n  }\n  return -1;\n}",
-    testCases: [],
-    explanation: "",
-    tags: ["algorithm", "binary-search", "array"],
-    prerequisites: [],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "algo-two-sum",
-    topic: "算法",
-    difficulty: "简单",
-    question: "Two Sum：给定数组和 target，返回两数和为 target 的下标",
-    choices: [],
-    correct: "哈希表存 value→index，一次遍历",
-    type: "code",
-    codeHint: "// HashMap<value, index>\n// 遍历，检查 target - nums[i] 是否在 map 中",
-    referenceSolution: "public int[] twoSum(int[] nums, int target) {\n  Map<Integer, Integer> map = new HashMap<>();\n  for (int i = 0; i < nums.length; i++) {\n    int complement = target - nums[i];\n    if (map.containsKey(complement)) {\n      return new int[]{map.get(complement), i};\n    }\n    map.put(nums[i], i);\n  }\n  return new int[]{};\n}",
-    testCases: [],
-    explanation: "",
-    tags: ["algorithm", "hashmap", "two-sum"],
-    prerequisites: [],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "algo-reverse-linkedlist",
-    topic: "算法",
-    difficulty: "简单",
-    question: "手写反转链表（迭代法）",
-    choices: [],
-    correct: "三指针 prev/curr/next + while 循环",
-    type: "code",
-    codeHint: "// prev=null, curr=head\n// 每轮存 next、反转指向、prev/curr 前移\n// 返回 prev",
-    referenceSolution: "public ListNode reverseList(ListNode head) {\n  ListNode prev = null;\n  ListNode curr = head;\n  while (curr != null) {\n    ListNode next = curr.next;\n    curr.next = prev;\n    prev = curr;\n    curr = next;\n  }\n  return prev;\n}",
-    testCases: [],
-    explanation: "",
-    tags: ["algorithm", "linkedlist", "reverse", "two-pointers"],
-    prerequisites: [],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "algo-level-order",
-    topic: "算法",
-    difficulty: "中等",
-    question: "手写二叉树层序遍历（BFS）",
-    choices: [],
-    correct: "Queue + while 循环 + 逐层输出",
-    type: "code",
-    codeHint: "// 用 Queue\n// while queue 非空\n// 每轮 poll + offer left/right",
-    referenceSolution: "public List<List<Integer>> levelOrder(TreeNode root) {\n  List<List<Integer>> result = new ArrayList<>();\n  if (root == null) return result;\n  Queue<TreeNode> queue = new LinkedList<>();\n  queue.offer(root);\n  while (!queue.isEmpty()) {\n    int size = queue.size();\n    List<Integer> level = new ArrayList<>();\n    for (int i = 0; i < size; i++) {\n      TreeNode node = queue.poll();\n      level.add(node.val);\n      if (node.left != null) queue.offer(node.left);\n      if (node.right != null) queue.offer(node.right);\n    }\n    result.add(level);\n  }\n  return result;\n}",
-    testCases: [],
-    explanation: "",
-    tags: ["algorithm", "bfs", "tree", "queue"],
-    prerequisites: [],
-    estimatedMinutes: 10,
-    referenceLinks: []
-  },
-  {
-    id: "algo-quick-sort",
-    topic: "算法",
-    difficulty: "中等",
-    question: "手写快速排序",
-    choices: [],
-    correct: "partition + 递归 + pivot 分区",
-    type: "code",
-    codeHint: "// partition 返回 pivot 索引\n// 左递归 < 右递归\n// 选取最右为 pivot",
-    referenceSolution: "public void quickSort(int[] arr, int low, int high) {\n  if (low < high) {\n    int p = partition(arr, low, high);\n    quickSort(arr, low, p - 1);\n    quickSort(arr, p + 1, high);\n  }\n}\nprivate int partition(int[] arr, int low, int high) {\n  int pivot = arr[high];\n  int i = low - 1;\n  for (int j = low; j < high; j++) {\n    if (arr[j] < pivot) {\n      i++;\n      int t = arr[i]; arr[i] = arr[j]; arr[j] = t;\n    }\n  }\n  int t = arr[i+1]; arr[i+1] = arr[high]; arr[high] = t;\n  return i + 1;\n}",
-    testCases: [],
-    explanation: "",
-    tags: ["algorithm", "sort", "quick-sort", "partition"],
-    prerequisites: [],
-    estimatedMinutes: 10,
-    referenceLinks: []
-  },
-  {
-    id: "algo-valid-parentheses",
-    topic: "算法",
-    difficulty: "简单",
-    question: "Valid Parentheses：判断括号字符串是否有效",
-    choices: [],
-    correct: "栈匹配，遇到右括号弹栈比较",
-    type: "code",
-    codeHint: "// Stack<Character>\n// 左括号入栈，右括号弹栈比较\n// 最后栈空则有效",
-    referenceSolution: "public boolean isValid(String s) {\n  Stack<Character> stack = new Stack<>();\n  for (char c : s.toCharArray()) {\n    if (c == '(') stack.push(')');\n    else if (c == '[') stack.push(']');\n    else if (c == '{') stack.push('}');\n    else if (stack.isEmpty() || stack.pop() != c) return false;\n  }\n  return stack.isEmpty();\n}",
-    testCases: [],
-    explanation: "",
-    tags: ["algorithm", "stack", "string"],
-    prerequisites: [],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "algo-lru-cache",
-    topic: "算法",
-    difficulty: "中等",
-    question: "手写 LRU 缓存（基于 LinkedHashMap）",
-    choices: [],
-    correct: "继承 LinkedHashMap + removeEldestEntry + capacity",
-    type: "code",
-    codeHint: "// LinkedHashMap 的 accessOrder=true\n// 重写 removeEldestEntry\n// capacity 固定",
-    referenceSolution: "public class LRUCache<K, V> extends LinkedHashMap<K, V> {\n  private final int capacity;\n  public LRUCache(int capacity) {\n    super(capacity, 0.75f, true);\n    this.capacity = capacity;\n  }\n  @Override\n  protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {\n    return size() > capacity;\n  }\n}",
-    testCases: [],
-    explanation: "",
-    tags: ["algorithm", "lru", "linkedhashmap", "cache"],
-    prerequisites: [],
-    estimatedMinutes: 10,
-    referenceLinks: []
-  },
-  {
-    id: "algo-inorder-traversal",
-    topic: "算法",
-    difficulty: "中等",
-    question: "二叉树中序遍历（迭代法）",
-    choices: [],
-    correct: "栈 + 一路向左 + 出栈访问 + 转向右子树",
-    type: "code",
-    codeHint: "// Stack<TreeNode>\n// while curr != null || stack 非空\n// 一路 push 左子树，pop 访问，curr = right",
-    referenceSolution: "public List<Integer> inorderTraversal(TreeNode root) {\n  List<Integer> res = new ArrayList<>();\n  Stack<TreeNode> stack = new Stack<>();\n  TreeNode curr = root;\n  while (curr != null || !stack.isEmpty()) {\n    while (curr != null) {\n      stack.push(curr);\n      curr = curr.left;\n    }\n    curr = stack.pop();\n    res.add(curr.val);\n    curr = curr.right;\n  }\n  return res;\n}",
-    testCases: [],
-    explanation: "",
-    tags: ["algorithm", "tree", "inorder", "stack"],
-    prerequisites: [],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "algo-max-subarray",
-    topic: "算法",
-    difficulty: "中等",
-    question: "最大子数组和（Kadane 算法）",
-    choices: [],
-    correct: "贪心：当前和<=0则重置，维护全局最大",
-    type: "code",
-    codeHint: "// currentSum = max(nums[i], currentSum + nums[i])\n// maxSum = max(maxSum, currentSum)",
-    referenceSolution: "public int maxSubArray(int[] nums) {\n  int maxSum = nums[0];\n  int currentSum = nums[0];\n  for (int i = 1; i < nums.length; i++) {\n    currentSum = Math.max(nums[i], currentSum + nums[i]);\n    maxSum = Math.max(maxSum, currentSum);\n  }\n  return maxSum;\n}",
-    testCases: [],
-    explanation: "",
-    tags: ["algorithm", "dp", "greedy", "kadane"],
-    prerequisites: [],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "algo-climb-stairs",
-    topic: "算法",
-    difficulty: "简单",
-    question: "爬楼梯：每次 1 或 2 阶，n 阶有多少种方法",
-    choices: [],
-    correct: "斐波那契：dp[i] = dp[i-1] + dp[i-2]",
-    type: "code",
-    codeHint: "// dp[1]=1, dp[2]=2\n// dp[i] = dp[i-1] + dp[i-2]\n// 可优化为 O(1) 空间",
-    referenceSolution: "public int climbStairs(int n) {\n  if (n <= 2) return n;\n  int a = 1, b = 2;\n  for (int i = 3; i <= n; i++) {\n    int c = a + b;\n    a = b;\n    b = c;\n  }\n  return b;\n}",
-    testCases: [],
-    explanation: "",
-    tags: ["algorithm", "dp", "fibonacci"],
-    prerequisites: [],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "algo-merge-sorted",
-    topic: "算法",
-    difficulty: "简单",
-    question: "合并两个有序数组",
-    choices: [],
-    correct: "双指针从后往前，避免额外空间",
-    type: "code",
-    codeHint: "// 双指针 i, j 分别指向 nums1, nums2 末尾\n// 从后往前填充 nums1\n// 处理 nums2 剩余元素",
-    referenceSolution: "public void merge(int[] nums1, int m, int[] nums2, int n) {\n  int i = m - 1, j = n - 1, k = m + n - 1;\n  while (i >= 0 && j >= 0) {\n    if (nums1[i] > nums2[j]) nums1[k--] = nums1[i--];\n    else nums1[k--] = nums2[j--];\n  }\n  while (j >= 0) nums1[k--] = nums2[j--];\n}",
-    testCases: [],
-    explanation: "",
-    tags: ["algorithm", "array", "two-pointers", "merge"],
-    prerequisites: [],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "algo-valid-anagram",
-    topic: "算法",
-    difficulty: "简单",
-    question: "判断两个字符串是否为字母异位词，最优复杂度是？",
-    choices: ["O(n²)", "O(n log n)", "O(n)", "O(1)"],
-    correct: 2,
-    explanation: "O(n)：int[26] 计数第一个字符串，遍历第二个字符串递减，检查全为 0。或排序后比较 O(n log n)。",
-    tags: ["algorithm", "string", "counting", "anagram"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "algo-dfs",
-    topic: "算法",
-    difficulty: "中等",
-    question: "简述 DFS 与 BFS 的适用场景。",
-    choices: [],
-    correct: "DFS：寻找所有路径、连通性问题、回溯（如排列组合）。内存 O(h)。BFS：最短路径（无权图）、层序遍历、拓扑排序。内存 O(2^h)。DFS 容易递归爆栈，BFS 用队列，适合找最短路径。",
-    type: "short",
-    shortAnswer: "DFS：寻找所有路径、连通性问题、回溯（如排列组合）。内存 O(h)。BFS：最短路径（无权图）、层序遍历、拓扑排序。内存 O(2^h)。DFS 容易递归爆栈，BFS 用队列，适合找最短路径。",
-    explanation: "",
-    tags: ["algorithm", "dfs", "bfs", "graph"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "algo-dijkstra",
-    topic: "算法",
-    difficulty: "困难",
-    question: "Dijkstra 算法不能处理的图类型是？",
-    choices: ["无向图", "有负权边", "有环图", "有向图"],
-    correct: 1,
-    explanation: "Dijkstra 贪心策略依赖“已确定最短路径的点不再更新”，负权边会破坏该性质。负权图用 Bellman-Ford 或 SPFA。",
-    tags: ["algorithm", "shortest-path", "dijkstra", "graph"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "algo-dp-basic",
-    topic: "算法",
-    difficulty: "中等",
-    question: "动态规划的核心三要素是？",
-    choices: ["循环、递归、回溯", "重叠子问题、最优子结构、状态转移方程", "贪心、回溯、剪枝", "数组、链表、树"],
-    correct: 1,
-    explanation: "DP 三要素：1) 重叠子问题（分治也需）。2) 最优子结构（局部最优能推出全局最优）。3) 状态转移方程（递推关系）。常见：斐波那契、背包、最长公共子序列。",
-    tags: ["algorithm", "dp", "fibonacci", "knapsack"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "algo-kmp",
-    topic: "算法",
-    difficulty: "困难",
-    question: "KMP 算法相比暴力匹配，时间复杂度从 O(mn) 优化到？",
-    choices: ["O(m)", "O(n)", "O(m+n)", "O(log n)"],
-    correct: 2,
-    explanation: "KMP：预处理 next 数组 O(m)，匹配过程 O(n)，总体 O(m+n)。利用部分匹配表避免主串回退。",
-    tags: ["algorithm", "string", "kmp", "pattern"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "algo-topological-sort",
-    topic: "算法",
-    difficulty: "中等",
-    question: "拓扑排序只能应用于？",
-    choices: ["有环图", "无环有向图（DAG）", "无向图", "带权图"],
-    correct: 1,
-    explanation: "拓扑排序针对有向无环图（DAG）。方法：Kahn 算法（BFS + 入度表）或 DFS（后序遍历逆序）。检测环：排序后顶点数 < 原图顶点数则有环。",
-    tags: ["algorithm", "graph", "topological", "dag"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "algo-bubble-sort",
-    topic: "算法",
-    difficulty: "简单",
-    question: "冒泡排序最好时间复杂度是？",
-    choices: ["O(n²)", "O(n log n)", "O(n)", "O(1)"],
-    correct: 2,
-    explanation: "最好 O(n)：数组已有序，一轮遍历无交换即结束。平均/最坏 O(n²)。稳定排序。",
-    tags: ["algorithm", "sort", "bubble", "stable"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "algo-sliding-window",
-    topic: "算法",
-    difficulty: "中等",
-    question: "滑动窗口通常用于解决？",
-    choices: ["排序问题", "数组/字符串的连续子数组/子串问题", "树遍历", "动态规划"],
-    correct: 1,
-    explanation: "滑动窗口维护一个窗口区间 [left, right]，通过移动 right 扩张，left 收缩，解决连续子数组/子串的最值/计数/满足条件问题。典型：无重复字符最长子串、最小覆盖子串。",
-    tags: ["algorithm", "sliding-window", "array", "substring"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "algo-trie",
-    topic: "算法",
-    difficulty: "中等",
-    question: "Trie（前缀树）的典型应用是？",
-    choices: ["最短路径", "自动补全、单词搜索、IP 路由", "排序", "图遍历"],
-    correct: 1,
-    explanation: "Trie 高效存储和检索字符串集合，适合前缀匹配。应用：自动补全、拼写检查、IP 路由最长前缀匹配、T9 输入法。",
-    tags: ["algorithm", "trie", "prefix", "string"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "coll-arraylist-expansion",
-    topic: "集合框架",
-    difficulty: "中等",
-    question: "ArrayList 扩容机制中，新容量计算公式是什么？",
-    choices: ["newCapacity = oldCapacity * 2", "newCapacity = oldCapacity + oldCapacity / 2", "newCapacity = oldCapacity * 3 / 2", "newCapacity = oldCapacity + 10"],
-    correct: 1,
-    explanation: "ArrayList 扩容为 oldCapacity + (oldCapacity >> 1)，即 1.5 倍。首次添加时默认容量 10。扩容涉及数组拷贝，频繁扩容影响性能，建议预估大小使用构造函数指定初始容量。",
-    tags: ["arraylist", "expansion", "performance"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "coll-linkedlist-structure",
-    topic: "集合框架",
-    difficulty: "简单",
-    question: "LinkedList 底层数据结构是？",
-    choices: ["单向链表", "双向链表", "循环链表", "数组"],
-    correct: 1,
-    explanation: "LinkedList 是双向链表，实现了 List、Deque、Queue 接口。随机访问 O(n)，头尾增删 O(1)。不实现 RandomAccess 接口。",
-    tags: ["linkedlist", "data-structure"],
-    prerequisites: [],
-    estimatedMinutes: 1,
-    referenceLinks: []
-  },
-  {
-    id: "coll-hashmap-1-7-vs-1-8",
-    topic: "集合框架",
-    difficulty: "困难",
-    question: "HashMap JDK 1.7 与 1.8 的核心区别不包括？",
-    choices: ["引入红黑树，链表长度 > 8 且数组长度 >= 64 时转树", "扩容时重新计算 hash 分桶，避免死循环", "头插法改为尾插法", "数组初始化从 lazy 变为 eager"],
-    correct: 3,
-    explanation: "1.8 仍是 lazy 初始化（首次 put 时初始化）。核心变化：1) 红黑树优化长链表；2) 扩容不再重新 hash，用 (e.hash & oldCap) 判断高位；3) 尾插法保持原序，解决 1.7 并发扩容死循环。",
-    tags: ["hashmap", "jdk1.8", "red-black-tree"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: ["https://www.baeldung.com/java-hashmap"]
-  },
-  {
-    id: "coll-hashmap-resize-deadloop",
-    topic: "集合框架",
-    difficulty: "困难",
-    question: "为什么 HashMap 1.7 并发扩容会导致死循环？1.8 如何解决？",
-    choices: [],
-    correct: "1.7 头插法扩容时，同一链表节点顺序反转，多线程并发扩容可能形成环形链表，get 时无限循环。1.8 改为尾插法，保持原相对顺序，不再形成环。同时扩容逻辑改为 (e.hash & oldCap) == 0 判断高位，避免重新计算 hash。",
-    type: "short",
-    shortAnswer: "1.7 头插法扩容时，同一链表节点顺序反转，多线程并发扩容可能形成环形链表，get 时无限循环。1.8 改为尾插法，保持原相对顺序，不再形成环。同时扩容逻辑改为 (e.hash & oldCap) == 0 判断高位，避免重新计算 hash。",
-    explanation: "这是经典面试题，体会并发下数据结构破坏的后果。生产环境并发场景请用 ConcurrentHashMap。",
-    tags: ["hashmap", "concurrency", "deadlock"],
-    prerequisites: ["coll-hashmap-1-7-vs-1-8"],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "coll-concurrenthashmap-segments",
-    topic: "集合框架",
-    difficulty: "中等",
-    question: "ConcurrentHashMap JDK 1.7 使用分段锁，JDK 1.8 放弃 Segment 改用什么方案？",
-    choices: ["synchronized + CAS", "ReentrantLock + 分段锁", "ReadWriteLock", "StampedLock"],
-    correct: 0,
-    explanation: "1.8 废弃 Segment，采用 CAS + synchronized + Node 数组 + 链表/红黑树。put 时对头节点 CAS，失败则 synchronized 锁头节点。size 用 LongAdder 思想（CounterCell 数组）减少竞争。",
-    tags: ["concurrenthashmap", "cas", "synchronized"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "coll-concurrenthashmap-size",
-    topic: "集合框架",
-    difficulty: "中等",
-    question: "ConcurrentHashMap 1.8 中 size() 实现原理？",
-    choices: ["遍历所有段求和", "baseCount + CounterCell[] 数组求和", "维护一个 volatile long", "每次 put 原子递增"],
-    correct: 1,
-    explanation: "baseCount 存基础计数，高并发时用 CounterCell[] 分散计数（LongAdder 思想），size() 返回 baseCount + sum(CounterCell[])。避免单点 CAS 竞争。",
-    tags: ["concurrenthashmap", "longadder", "size"],
-    prerequisites: ["coll-concurrenthashmap-segments"],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "coll-treemap-comparator",
-    topic: "集合框架",
-    difficulty: "中等",
-    question: "使用 TreeMap 实现：按字符串长度升序排序，长度相同按字典序。请补全 Comparator。",
-    choices: [],
-    correct: "TreeMap<String, Integer> map = new TreeMap<>((a, b) -> {\n    int lenDiff = a.length() - b.length();\n    return lenDiff != 0 ? lenDiff : a.compareTo(b);\n});\nmap.put(\"apple\", 1);\nmap.put(\"pear\", 2);\nmap.put(\"banana\", 3);\n// 顺序: pear(4), apple(5), banana(6)",
-    type: "code",
-    codeHint: "",
-    referenceSolution: "",
-    testCases: [{"input": "[\"apple\",\"pear\",\"banana\",\"kiwi\"]\n", "expectedOutput": "kiwi, pear, apple, banana", "description": "长度优先，同长字典序"}],
-    explanation: "TreeMap 键必须实现 Comparable 或提供 Comparator。Comparator 需满足自反性、对称性、传递性。注意：比较器必须与 equals 一致，否则违反 Set/Map 约定。",
-    tags: ["treemap", "comparator", "sorting"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "coll-linkedhashmap-lru",
-    topic: "集合框架",
-    difficulty: "困难",
-    question: "基于 LinkedHashMap 实现 LRU 缓存（容量 3），覆盖 removeEldestEntry。",
-    choices: [],
-    correct: "class LRUCache<K, V> extends LinkedHashMap<K, V> {\n    private final int capacity;\n    LRUCache(int capacity) {\n        super(capacity, 0.75f, true); // accessOrder = true\n        this.capacity = capacity;\n    }\n    @Override\n    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {\n        return size() > capacity;\n    }\n}\n// 测试\nLRUCache<Integer, String> cache = new LRUCache<>(3);\ncache.put(1, \"a\"); cache.put(2, \"b\"); cache.put(3, \"c\");\ncache.get(1); // 访问 1\ncache.put(4, \"d\"); // 淘汰 2\n// 顺序: 3, 1, 4",
-    type: "code",
-    codeHint: "",
-    referenceSolution: "",
-    testCases: [{"input": "put 1,2,3; get 1; put 4\n", "expectedOutput": "keys: 3,1,4", "description": "LRU 淘汰验证"}],
-    explanation: "LinkedHashMap 维护双向链表，accessOrder=true 表示按访问顺序调整。removeEldestEntry 在 put/putAll 后调用，返回 true 则移除最久未访问节点。这是手写 LRU 的标准解法。",
-    tags: ["linkedhashmap", "lru", "cache"],
-    prerequisites: [],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "coll-weakhashmap-gc",
-    topic: "集合框架",
-    difficulty: "中等",
-    question: "WeakHashMap 的键被 GC 回收后，对应的 Entry 何时从 Map 移除？",
-    choices: ["立即同步移除", "下次调用 get/put/size 等方法时触发清理", "定时器定期清理", "永远不会移除，内存泄漏"],
-    correct: 1,
-    explanation: "WeakHashMap 使用 ReferenceQueue + WeakReference。键被 GC 回收后，引用进入队列，下次操作 Map 时会调用 expungeStaleEntries 清理失效 Entry。若长期不操作 Map，会暂时残留。",
-    tags: ["weakhashmap", "weakreference", "gc"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "coll-copyonwritearraylist",
-    topic: "集合框架",
-    difficulty: "简单",
-    question: "CopyOnWriteArrayList 适用场景是？",
-    choices: ["写多读少", "读多写少，且能容忍短暂不一致", "需要强一致性的高并发写入", "作为主流 List 替代 ArrayList"],
-    correct: 1,
-    explanation: "COW 写时复制数组，读无锁，写加锁并复制新数组。适合：读远多于写、遍历时不允许并发修改异常、可容忍读到旧数据。不适合写密集场景（大量数组复制导致 GC 压力）。",
-    tags: ["copyonwrite", "concurrency", "read-heavy"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "coll-blockingqueue-types",
-    topic: "集合框架",
-    difficulty: "中等",
-    question: "列举 4 种常用 BlockingQueue 实现及其特点。",
-    choices: [],
-    correct: "1. ArrayBlockingQueue：有界数组，FIFO，公平/非公平锁。2. LinkedBlockingQueue：有界/无界链表，FIFO，锁分离（takeLock/putLock），吞吐高。3. PriorityBlockingQueue：无界，优先级堆，不保证同优先级 FIFO。4. DelayQueue：无界，元素实现 Delayed，到期才能取出，用于定时任务。5. SynchronousQueue：容量 0，直接传递，配合线程池缓存策略。",
-    type: "short",
-    shortAnswer: "1. ArrayBlockingQueue：有界数组，FIFO，公平/非公平锁。2. LinkedBlockingQueue：有界/无界链表，FIFO，锁分离（takeLock/putLock），吞吐高。3. PriorityBlockingQueue：无界，优先级堆，不保证同优先级 FIFO。4. DelayQueue：无界，元素实现 Delayed，到期才能取出，用于定时任务。5. SynchronousQueue：容量 0，直接传递，配合线程池缓存策略。",
-    explanation: "生产者-消费者模型核心组件。LinkedBlockingQueue 无界时可能 OOM，生产环境建议指定容量。",
-    tags: ["blockingqueue", "producer-consumer"],
-    prerequisites: [],
-    estimatedMinutes: 4,
-    referenceLinks: []
-  },
-  {
-    id: "coll-queue-vs-deque",
-    topic: "集合框架",
-    difficulty: "简单",
-    question: "Deque 与 Queue 的主要区别？",
-    choices: ["Deque 只能双端操作", "Deque 支持双端插入删除，Queue 仅尾入头出", "Queue 是接口，Deque 是抽象类", "Deque 不允许 null 元素"],
-    correct: 1,
-    explanation: "Deque 继承 Queue，额外提供 addFirst/Last、removeFirst/Last、getFirst/Last 等双端操作。ArrayDeque 非线程安全，性能优于 LinkedList 实现栈/队列。",
-    tags: ["deque", "queue", "arraydeque"],
-    prerequisites: [],
-    estimatedMinutes: 1,
-    referenceLinks: []
-  },
-  {
-    id: "conc-thread-lifecycle",
-    topic: "并发编程",
-    difficulty: "简单",
-    question: "画出 Java 线程 6 种状态及转换条件（NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED）。",
-    choices: [],
-    correct: "NEW --start()--> RUNNABLE\nRUNNABLE --synchronized 等锁--> BLOCKED\nRUNNABLE --Object.wait() / Thread.join() / LockSupport.park()--> WAITING\nRUNNABLE --Thread.sleep() / wait(timeout) / parkNanos/parkUntil--> TIMED_WAITING\nWAITING/TIMED_WAITING --notify/notifyAll / interrupt / 超时结束--> RUNNABLE\nRUNNABLE --run() 结束 / 未捕获异常--> TERMINATED",
-    type: "short",
-    shortAnswer: "NEW --start()--> RUNNABLE\nRUNNABLE --synchronized 等锁--> BLOCKED\nRUNNABLE --Object.wait() / Thread.join() / LockSupport.park()--> WAITING\nRUNNABLE --Thread.sleep() / wait(timeout) / parkNanos/parkUntil--> TIMED_WAITING\nWAITING/TIMED_WAITING --notify/notifyAll / interrupt / 超时结束--> RUNNABLE\nRUNNABLE --run() 结束 / 未捕获异常--> TERMINATED",
-    explanation: "BLOCKED 仅指等待 monitor 锁；WAITING/TIMED_WAITING 是显式等待。面试常考：sleep 不释放锁，wait 释放锁；interrupt 只能打断 WAITING/TIMED_WAITING，不能打断 BLOCKED。",
-    tags: ["thread-state", "lifecycle"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "conc-sleep-vs-wait",
-    topic: "并发编程",
-    difficulty: "简单",
-    question: "Thread.sleep() 与 Object.wait() 的核心区别？",
-    choices: ["sleep 释放锁，wait 不释放锁", "sleep 不释放锁，wait 释放锁", "两者都释放锁", "两者都不释放锁"],
-    correct: 1,
-    explanation: "sleep 是 Thread 静态方法，不释放监视器锁；wait 是 Object 实例方法，必须在同步块中调用，调用时释放锁并进入等待队列。",
-    tags: ["sleep", "wait", "lock"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "conc-volatile-semantics",
-    topic: "并发编程",
-    difficulty: "中等",
-    question: "volatile 保证了什么？禁止了什么指令重排？",
-    choices: [],
-    correct: "保证：可见性（写后立即刷主存，读前从主存加载）、有序性（禁止 volatile 写/读与其前后操作重排）。\n不保证：原子性（i++ 非原子）。\n内存屏障：LoadLoad、LoadStore、StoreStore、StoreLoad。volatile 写前 StoreStore，写后 StoreLoad；读前 LoadLoad，读后 LoadStore。",
-    type: "short",
-    shortAnswer: "保证：可见性（写后立即刷主存，读前从主存加载）、有序性（禁止 volatile 写/读与其前后操作重排）。\n不保证：原子性（i++ 非原子）。\n内存屏障：LoadLoad、LoadStore、StoreStore、StoreLoad。volatile 写前 StoreStore，写后 StoreLoad；读前 LoadLoad，读后 LoadStore。",
-    explanation: "DCL 单例需 volatile 禁止指令重排（分配内存、初始化对象、赋值引用可能乱序）。long/double 非原子读写，volatile 可保证 64 位原子。",
-    tags: ["volatile", "memory-barrier", "happens-before"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "conc-happens-before",
-    topic: "并发编程",
-    difficulty: "中等",
-    question: "列举 8 条 Happens-Before 规则。",
-    choices: [],
-    correct: "1. 程序次序：单线程内按代码顺序。2. 管程锁定：unlock hb 后续 lock。3. volatile 变量：写 hb 后续读。4. 线程启动：start() hb 线程内动作。5. 线程终止：线程内动作 hb join() 返回。6. 线程中断：interrupt() hb 被中断线程检测到。7. 对象终结：构造函数结束 hb finalize()。8. 传递性：A hb B 且 B hb C => A hb C。",
-    type: "short",
-    shortAnswer: "1. 程序次序：单线程内按代码顺序。2. 管程锁定：unlock hb 后续 lock。3. volatile 变量：写 hb 后续读。4. 线程启动：start() hb 线程内动作。5. 线程终止：线程内动作 hb join() 返回。6. 线程中断：interrupt() hb 被中断线程检测到。7. 对象终结：构造函数结束 hb finalize()。8. 传递性：A hb B 且 B hb C => A hb C。",
-    explanation: "HB 是 JMM 判断线程安全的核心。面试常问：如何用 HB 证明 DCL 单例安全 / volatile 语义 / 锁语义。",
-    tags: ["happens-before", "jmm"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "conc-synchronized-lock-upgrade",
-    topic: "并发编程",
-    difficulty: "困难",
-    question: "synchronized 锁升级过程：无锁 -> 偏向锁 -> 轻量级锁 -> 重量级锁。各阶段触发条件？",
-    choices: [],
-    correct: "1. 无锁：对象头 Mark Word 存哈希码/分代年龄。\n2. 偏向锁：首次获取锁，CAS 设置线程 ID 到 Mark Word，后续同线程进入无 CAS。撤销需全局安全点（STW）。\n3. 轻量级锁：竞争线程 CAS 将 Mark Word 指向栈帧 Lock Record，自旋获取。\n4. 重量级锁：自旋超过阈值（-XX:PreBlockSpin=10）或等待线程过多，膨胀为 ObjectMonitor，阻塞等待。\n\nJDK 15+ 偏向锁默认关闭（-XX:-UseBiasedLocking）。",
-    type: "short",
-    shortAnswer: "1. 无锁：对象头 Mark Word 存哈希码/分代年龄。\n2. 偏向锁：首次获取锁，CAS 设置线程 ID 到 Mark Word，后续同线程进入无 CAS。撤销需全局安全点（STW）。\n3. 轻量级锁：竞争线程 CAS 将 Mark Word 指向栈帧 Lock Record，自旋获取。\n4. 重量级锁：自旋超过阈值（-XX:PreBlockSpin=10）或等待线程过多，膨胀为 ObjectMonitor，阻塞等待。\n\nJDK 15+ 偏向锁默认关闭（-XX:-UseBiasedLocking）。",
-    explanation: "锁升级不可逆（除偏向锁可撤销）。面试重点：偏向锁为何要 STW 撤销、自旋适应性调整、锁消除/粗化优化。",
-    tags: ["synchronized", "lock-upgrade", "biased-locking"],
-    prerequisites: [],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "conc-aqs-core",
-    topic: "并发编程",
-    difficulty: "困难",
-    question: "AQS 核心组件：state、CLH 队列、Condition 队列。tryAcquire/tryRelease 模板方法模式。",
-    choices: [],
-    correct: "state：volatile int，代表锁状态（重入计数/许可数）。\nCLH 队列：双向链表，节点 Node {Thread thread, Node prev/next, int waitStatus}。waitStatus: CANCELLED=1, SIGNAL=-1, CONDITION=-2, PROPAGATE=-3。\n获取锁：tryAcquire 失败 -> addWaiter(Node.EXCLUSIVE) -> acquireQueued 自旋/park。\n释放锁：tryRelease 成功 -> unparkSuccessor 唤醒后继。\nCondition：每个 ConditionObject 维护单向链表，await() 释放锁并入 Condition 队列，signal() 移回 CLH 队列。",
-    type: "short",
-    shortAnswer: "state：volatile int，代表锁状态（重入计数/许可数）。\nCLH 队列：双向链表，节点 Node {Thread thread, Node prev/next, int waitStatus}。waitStatus: CANCELLED=1, SIGNAL=-1, CONDITION=-2, PROPAGATE=-3。\n获取锁：tryAcquire 失败 -> addWaiter(Node.EXCLUSIVE) -> acquireQueued 自旋/park。\n释放锁：tryRelease 成功 -> unparkSuccessor 唤醒后继。\nCondition：每个 ConditionObject 维护单向链表，await() 释放锁并入 Condition 队列，signal() 移回 CLH 队列。",
-    explanation: "AQS 是 JUC 同步器基石。ReentrantLock/ReentrantReadWriteLock/Semaphore/CountDownLatch 均基于 AQS 扩展。掌握 AQS 即掌握 JUC。",
-    tags: ["aqs", "clh", "condition", "reentrantlock"],
-    prerequisites: [],
-    estimatedMinutes: 10,
-    referenceLinks: []
-  },
-  {
-    id: "conc-reentrantlock-vs-synchronized",
-    topic: "并发编程",
-    difficulty: "中等",
-    question: "ReentrantLock 相比 synchronized 的优势不包括？",
-    choices: ["可中断获取锁 lockInterruptibly()", "可设置公平锁", "支持多个 Condition", "锁自动释放，无需 finally"],
-    correct: 3,
-    explanation: "ReentrantLock 必须在 finally 中 unlock()，否则死锁。synchronized 隐式释放。其余三项是 ReentrantLock 独有优势。",
-    tags: ["reentrantlock", "synchronized", "fair-lock"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "conc-readwritelock",
-    topic: "并发编程",
-    difficulty: "中等",
-    question: "使用 ReentrantReadWriteLock 实现线程安全的缓存：读并发高，写独占。",
-    choices: [],
-    correct: "class Cache<K, V> {\n    private final Map<K, V> map = new HashMap<>();\n    private final ReentrantReadWriteLock rwLock = new ReentrantReadWriteLock();\n    private final Lock r = rwLock.readLock();\n    private final Lock w = rwLock.writeLock();\n\n    public V get(K key) {\n        r.lock();\n        try { return map.get(key); }\n        finally { r.unlock(); }\n    }\n    public V put(K key, V value) {\n        w.lock();\n        try { return map.put(key, value); }\n        finally { w.unlock(); }\n    }\n    // 升级锁不支持，需避免读锁中获取写锁\n}",
-    type: "code",
-    codeHint: "",
-    referenceSolution: "",
-    testCases: [{"input": "并发 100 读 + 10 写\n", "expectedOutput": "无数据竞争，读吞吐高", "description": "读写分离验证"}],
-    explanation: "读锁共享、写锁独占、读写互斥。支持锁降级（写->读），不支持锁升级。StampedLock 进一步优化（乐观读）。",
-    tags: ["readwritelock", "cache", "stampedlock"],
-    prerequisites: [],
-    estimatedMinutes: 6,
-    referenceLinks: []
-  },
-  {
-    id: "conc-threadpool-params",
-    topic: "并发编程",
-    difficulty: "中等",
-    question: "ThreadPoolExecutor 7 个核心参数含义？拒绝策略有哪 4 种？",
-    choices: [],
-    correct: "corePoolSize、maximumPoolSize、keepAliveTime、unit、workQueue、threadFactory、handler。\n拒绝策略：AbortPolicy(默认抛异常)、CallerRunsPolicy(调用者执行)、DiscardPolicy(静默丢弃)、DiscardOldestPolicy(丢弃队首)。\n\n执行流程：核心池未满 -> 新建核心线程；核心池满 -> 入队；队列满 -> 新建非核心线程；非核心池满 -> 拒绝策略。",
-    type: "short",
-    shortAnswer: "corePoolSize、maximumPoolSize、keepAliveTime、unit、workQueue、threadFactory、handler。\n拒绝策略：AbortPolicy(默认抛异常)、CallerRunsPolicy(调用者执行)、DiscardPolicy(静默丢弃)、DiscardOldestPolicy(丢弃队首)。\n\n执行流程：核心池未满 -> 新建核心线程；核心池满 -> 入队；队列满 -> 新建非核心线程；非核心池满 -> 拒绝策略。",
-    explanation: "生产建议：有界队列 + CallerRunsPolicy 实现背压。CPU 密集 core=CPU+1，IO 密集 core=2*CPU。避免 Executors 默认无界队列 OOM。",
-    tags: ["threadpool", "executor", "rejection-policy"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "conc-completablefuture",
-    topic: "并发编程",
-    difficulty: "中等",
-    question: "CompletableFuture 串行/并行/组合编排：supplyAsync -> thenApply -> thenCombine -> exceptionally。",
-    choices: [],
-    correct: "CompletableFuture<String> f1 = CompletableFuture.supplyAsync(() -> {\n    sleep(100); return \"A\";\n});\nCompletableFuture<String> f2 = CompletableFuture.supplyAsync(() -> {\n    sleep(200); return \"B\";\n});\n\n// 并行组合\nCompletableFuture<String> combined = f1.thenCombine(f2, (a, b) -> a + b);\n// 串行依赖\nCompletableFuture<String> chained = f1.thenApplyAsync(s -> s + \"->C\");\n// 异常处理\nCompletableFuture<String> safe = combined.exceptionally(e -> \"fallback\");\n\n// 全部完成\nCompletableFuture.allOf(f1, f2).join();",
-    type: "code",
-    codeHint: "",
-    referenceSolution: "",
-    testCases: [{"input": "并行执行两个 100ms 任务\n", "expectedOutput": "总耗时 ~100ms", "description": "并行组合验证"}],
-    explanation: "thenApply/thenAccept/thenRun 同步执行；Async 版本异步执行（默认 commonPool）。thenCompose 扁平化嵌套 Future。handle/whenComplete 处理结果+异常。",
-    tags: ["completablefuture", "async", "composition"],
-    prerequisites: [],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "conc-threadlocal-leak",
-    topic: "并发编程",
-    difficulty: "中等",
-    question: "ThreadLocal 为什么会内存泄漏？如何避免？",
-    choices: [],
-    correct: "ThreadLocalMap 的 Entry 继承 WeakReference<ThreadLocal<?>>，key 弱引用。\n泄漏场景：ThreadLocal 实例不再强引用，但线程池线程长存 -> key 变 null，value 强引用无法 GC -> Entry 残留。\n避免：1. 显式 remove()。2. 静态 ThreadLocal + try-finally。3. 线程池任务结束清理。4. JDK 8+ 清理逻辑在 get/set/remove 时启发式清理过期 Entry。",
-    type: "short",
-    shortAnswer: "ThreadLocalMap 的 Entry 继承 WeakReference<ThreadLocal<?>>，key 弱引用。\n泄漏场景：ThreadLocal 实例不再强引用，但线程池线程长存 -> key 变 null，value 强引用无法 GC -> Entry 残留。\n避免：1. 显式 remove()。2. 静态 ThreadLocal + try-finally。3. 线程池任务结束清理。4. JDK 8+ 清理逻辑在 get/set/remove 时启发式清理过期 Entry。",
-    explanation: "阿里巴巴手册强制：ThreadLocal 必须手动 remove。Spring RequestContextHolder、Druid 连接池均有清理逻辑。",
-    tags: ["threadlocal", "memory-leak", "weakreference"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "conc-forkjoin-workstealing",
-    topic: "并发编程",
-    difficulty: "中等",
-    question: "ForkJoinPool 工作窃取原理？适用场景？",
-    choices: [],
-    correct: "每个工作线程维护双端队列：自己 push/pop 任务（栈模式），空闲时随机窃取其他线程队列头部任务（队列模式）。\n减少竞争：只在自己队列尾部操作，窃取只读头部。\n适用：分治任务（RecursiveTask/RecursiveAction）、大数组并行排序、Stream.parallel() 底层。\n不适用：IO 密集、长阻塞任务（会阻塞工作线程，需 ManagedBlocker）。",
-    type: "short",
-    shortAnswer: "每个工作线程维护双端队列：自己 push/pop 任务（栈模式），空闲时随机窃取其他线程队列头部任务（队列模式）。\n减少竞争：只在自己队列尾部操作，窃取只读头部。\n适用：分治任务（RecursiveTask/RecursiveAction）、大数组并行排序、Stream.parallel() 底层。\n不适用：IO 密集、长阻塞任务（会阻塞工作线程，需 ManagedBlocker）。",
-    explanation: "JDK 8 parallelStream 默认使用 commonPool。CPU 密集分治任务首选。",
-    tags: ["forkjoin", "work-stealing", "parallel-stream"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "core-string-intern",
-    topic: "Java 基础",
-    difficulty: "简单",
-    question: "以下关于 String.intern() 的描述，错误的是？",
-    choices: ["intern() 会将字符串放入字符串常量池", "如果常量池已存在相同内容的字符串，直接返回该引用", "JDK 1.7 后，常量池从永久代移至堆中", "intern() 总是创建新的 String 对象"],
-    correct: 3,
-    explanation: "intern() 的语义是：若常量池中已存在等值字符串，返回池中引用；否则将此字符串引用加入常量池并返回。它**不会**总是创建新对象。JDK 7 后常量池移至堆，避免了 PermGen OOM。",
-    tags: ["string", "constant-pool", "intern"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: ["https://docs.oracle.com/javase/8/docs/api/java/lang/String.html#intern--"]
-  },
-  {
-    id: "core-string-builder-vs-buffer",
-    topic: "Java 基础",
-    difficulty: "简单",
-    question: "StringBuilder 和 StringBuffer 的核心区别是？",
-    choices: ["StringBuilder 线程安全，StringBuffer 非线程安全", "StringBuffer 线程安全，StringBuilder 非线程安全", "StringBuilder 只有 JDK 1.8 才有", "两者性能完全一致"],
-    correct: 1,
-    explanation: "StringBuffer 所有方法加了 synchronized，线程安全但性能较差；StringBuilder 无同步，单线程下推荐使用。JDK 5 引入 StringBuilder。",
-    tags: ["string", "thread-safety"],
-    prerequisites: [],
-    estimatedMinutes: 1,
-    referenceLinks: []
-  },
-  {
-    id: "core-equals-hashcode-contract",
-    topic: "Java 基础",
-    difficulty: "中等",
-    question: "重写 equals() 时必须重写 hashCode()，主要原因是什么？",
-    choices: ["满足 Object 类的规范要求", "保证在 HashMap/HashSet 等哈希容器中正常工作", "提高程序运行性能", "避免编译报错"],
-    correct: 1,
-    explanation: "根据 Java 语言规范：若两个对象 equals() 返回 true，则它们的 hashCode() 必须相等。否则作为 Key 放入 HashMap 时，无法通过 hashCode 定位到同一个桶，导致 containsKey/get 失效。",
-    tags: ["equals", "hashcode", "hashmap"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: ["https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.4.2"]
-  },
-  {
-    id: "core-immutable-object",
-    topic: "Java 基础",
-    difficulty: "中等",
-    question: "如何设计一个不可变类？请列出 5 个关键要点。",
-    choices: [],
-    correct: "1. 类声明为 final，防止被继承；2. 所有字段声明为 private final；3. 不提供任何修改器方法；4. 构造器中对可变参数进行防御性拷贝；5. getter 返回可变字段的防御性拷贝而非原引用。",
-    type: "short",
-    shortAnswer: "1. 类声明为 final，防止被继承；2. 所有字段声明为 private final；3. 不提供任何修改器方法；4. 构造器中对可变参数进行防御性拷贝；5. getter 返回可变字段的防御性拷贝而非原引用。",
-    explanation: "不可变对象天然线程安全，可自由共享。典型例子：String、Integer、LocalDate。参考《Effective Java》Item 17。",
-    tags: ["immutable", "design", "thread-safety"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "core-generic-erasure",
-    topic: "Java 基础",
-    difficulty: "中等",
-    question: "Java 泛型擦除后，List<String> 和 List<Integer> 的 Class 对象是否相等？",
-    choices: ["不相等，保留了类型参数", "相等，都是 List.class", "编译报错", "运行时抛出异常"],
-    correct: 1,
-    explanation: "泛型信息在编译期擦除，运行时 List<String>.class == List<Integer>.class == List.class。这就是为什么不能 new T()、不能 instanceof 泛型类型。",
-    tags: ["generics", "type-erasure"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "core-diamond-operator",
-    topic: "Java 基础",
-    difficulty: "简单",
-    question: "JDK 7 引入的菱形语法 `<>` 的作用是？",
-    choices: ["创建匿名内部类", "类型推断，简化泛型实例化代码", "定义函数式接口", "启用模式匹配"],
-    correct: 1,
-    explanation: "Map<String, List<String>> map = new HashMap<>(); 编译器会从左侧推断右侧类型参数。JDK 9 扩展支持匿名类。",
-    tags: ["generics", "syntax-sugar"],
-    prerequisites: [],
-    estimatedMinutes: 1,
-    referenceLinks: []
-  },
-  {
-    id: "core-try-with-resources",
-    topic: "Java 基础",
-    difficulty: "简单",
-    question: "try-with-resources 语句中，资源关闭顺序是？",
-    choices: ["声明顺序", "声明逆序", "随机顺序", "按字母序"],
-    correct: 1,
-    explanation: "资源按声明的**逆序**关闭，即后声明的先关闭，符合栈帧回滚逻辑。JDK 9 允许使用 effectively final 变量。",
-    tags: ["exception", "resource-management"],
-    prerequisites: [],
-    estimatedMinutes: 1,
-    referenceLinks: []
-  },
-  {
-    id: "core-final-finally-finalize",
-    topic: "Java 基础",
-    difficulty: "简单",
-    question: "简述 final、finally、finalize 的区别。",
-    choices: [],
-    correct: "final：修饰符，表示不可变/不可继承/不可重写。finally：异常处理块，无论是否异常都会执行（除非 System.exit）。finalize：Object 方法，GC 前调用，已废弃（JDK 9+），不建议使用。",
-    type: "short",
-    shortAnswer: "final：修饰符，表示不可变/不可继承/不可重写。finally：异常处理块，无论是否异常都会执行（除非 System.exit）。finalize：Object 方法，GC 前调用，已废弃（JDK 9+），不建议使用。",
-    explanation: "finalize 因不可预测、性能差、无法保证执行，被 Cleaner/PhantomReference 替代。",
-    tags: ["keyword", "gc", "deprecated"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "core-autoboxing-cache",
-    topic: "Java 基础",
-    difficulty: "中等",
-    question: "Integer a = 127; Integer b = 127; Integer c = 128; Integer d = 128; 以下表达式结果为 true 的是？",
-    choices: ["a == b", "c == d", "a == c", "b == d"],
-    correct: 0,
-    explanation: "Integer 缓存范围默认 -128~127（可通过 -XX:AutoBoxCacheMax 调整）。127 在缓存内，a/b 指向同一对象；128 不在缓存，c/d 是不同对象。",
-    tags: ["autoboxing", "cache", "integer"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "core-string-join",
-    topic: "Java 基础",
-    difficulty: "简单",
-    question: "实现一个方法，将字符串数组用指定分隔符拼接，不使用 String.join / Stream API。",
-    choices: [],
-    correct: "public static String join(String[] arr, String sep) {\n    if (arr == null || arr.length == 0) return \"\";\n    StringBuilder sb = new StringBuilder();\n    for (int i = 0; i < arr.length; i++) {\n        if (i > 0) sb.append(sep);\n        sb.append(arr[i] == null ? \"\" : arr[i]);\n    }\n    return sb.toString();\n}",
-    type: "code",
-    codeHint: "",
-    referenceSolution: "",
-    testCases: [{"input": "[\"a\",\"b\",\"c\"]\n-\n", "expectedOutput": "a-b-c", "description": "正常拼接"}, {"input": "[]\n-\n", "expectedOutput": "", "description": "空数组"}, {"input": "[\"x\",null,\"y\"]\n|\n", "expectedOutput": "x|y", "description": "含 null 元素"}],
-    explanation: "考察 StringBuilder 基础用法、边界处理、null 安全。实际开发推荐 String.join 或 StringJoiner。",
-    tags: ["string", "stringbuilder", "algorithm"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "core-override-equals-hashcode",
-    topic: "Java 基础",
-    difficulty: "中等",
-    question: "为下面的 Point 类正确实现 equals() 和 hashCode()。\n\nclass Point {\n    int x, y;\n    Point(int x, int y) { this.x = x; this.y = y; }\n}",
-    choices: [],
-    correct: "@Override\npublic boolean equals(Object o) {\n    if (this == o) return true;\n    if (o == null || getClass() != o.getClass()) return false;\n    Point p = (Point) o;\n    return x == p.x && y == p.y;\n}\n\n@Override\npublic int hashCode() {\n    return 31 * x + y;\n}",
-    type: "code",
-    codeHint: "",
-    referenceSolution: "",
-    testCases: [{"input": "new Point(1,2)\nnew Point(1,2)\n", "expectedOutput": "true", "description": "相同坐标相等"}, {"input": "new Point(1,2)\nnew Point(2,1)\n", "expectedOutput": "false", "description": "不同坐标不等"}, {"input": "new Point(1,2)\nnull\n", "expectedOutput": "false", "description": "与 null 比较"}],
-    explanation: "equals 需满足：自反性、对称性、传递性、一致性、非空性。hashCode 必须与 equals 一致。使用 31 作为乘数可减少碰撞。",
-    tags: ["equals", "hashcode", "contract"],
-    prerequisites: ["core-equals-hashcode-contract"],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "design-singleton",
-    topic: "设计模式",
-    difficulty: "中等",
-    question: "手写双重检查锁定（DCL）单例模式",
-    choices: [],
-    correct: "volatile 防指令重排 + 双重检查 + 私有构造",
-    type: "code",
-    codeHint: "// volatile 防指令重排\n// 第一次检查 null 才加锁\n// 第二次检查防止重复创建",
-    referenceSolution: "public class Singleton {\n  private static volatile Singleton instance;\n  private Singleton() {}\n  public static Singleton getInstance() {\n    if (instance == null) {\n      synchronized (Singleton.class) {\n        if (instance == null) {\n          instance = new Singleton();\n        }\n      }\n    }\n    return instance;\n  }\n}",
-    testCases: [],
-    explanation: "",
-    tags: ["singleton", "dcl", "volatile", "thread-safety"],
-    prerequisites: [],
-    estimatedMinutes: 10,
-    referenceLinks: []
-  },
-  {
-    id: "design-factory",
-    topic: "设计模式",
-    difficulty: "简单",
-    question: "简单工厂、工厂方法、抽象工厂的核心区别是？",
-    choices: ["三者完全相同", "简单工厂一个工厂多个产品，工厂方法每个产品一个工厂，抽象工厂多系列产品", "简单工厂最复杂", "抽象工厂只生产单一产品"],
-    correct: 1,
-    explanation: "简单工厂：一个工厂类根据参数决定生产哪种产品。工厂方法：定义工厂接口，每个具体产品对应一个具体工厂。抽象工厂：一个工厂生产多系列相关产品，强调产品族。",
-    tags: ["design", "factory", "creational"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "design-observer",
-    topic: "设计模式",
-    difficulty: "中等",
-    question: "观察者模式（Observer）的典型应用是？",
-    choices: ["JVM 类加载", "Java 事件监听、Spring 事件、Guava EventBus", "JDBC 连接池", "JPA 映射"],
-    correct: 1,
-    explanation: "Observer 定义一对多依赖，被观察者状态变化时自动通知所有观察者。Java 内置（Observable/Observer 已废弃），推荐 Spring ApplicationEvent、Guava EventBus、RxJava。",
-    tags: ["design", "observer", "event", "spring"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "design-decorator",
-    topic: "设计模式",
-    difficulty: "中等",
-    question: "装饰器模式（Decorator）与继承相比的优势是？",
-    choices: ["更慢", "动态扩展功能，避免类爆炸", "代码更简单", "不需要接口"],
-    correct: 1,
-    explanation: "Decorator 在运行时动态给对象添加职责，避免子类数量爆炸。Java I/O（FilterInputStream/BufferedInputStream）是经典案例。",
-    tags: ["design", "decorator", "io", "dynamic"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "design-strategy",
-    topic: "设计模式",
-    difficulty: "中等",
-    question: "策略模式（Strategy）的核心目的是？",
-    choices: ["封装算法族，使它们可互换", "创建复杂对象", "控制对象创建数量", "简化接口"],
-    correct: 0,
-    explanation: "Strategy 定义算法族，封装每个算法，使它们可互换。Context 持有 Strategy 引用，运行时切换。消除大量 if-else/switch。",
-    tags: ["design", "strategy", "algorithm", "replace-if"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "design-adapter",
-    topic: "设计模式",
-    difficulty: "简单",
-    question: "适配器模式（Adapter）的作用是？",
-    choices: ["转换接口，使不兼容的类可以协作", "创建新对象", "控制实例数量", "分离接口与实现"],
-    correct: 0,
-    explanation: "Adapter 转换一个类的接口，使它与客户期望的接口兼容。分类适配器（多重继承，Java 不支持）、对象适配器（组合，推荐）。",
-    tags: ["design", "adapter", "interface", "convert"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "design-template-method",
-    topic: "设计模式",
-    difficulty: "中等",
-    question: "模板方法模式（Template Method）的关键是？",
-    choices: ["全部在子类实现", "父类定义骨架，子类实现步骤", "使用接口", "动态绑定"],
-    correct: 1,
-    explanation: "Template Method：在抽象父类中定义算法骨架（调用基本操作的顺序），子类实现具体步骤。钩子方法控制流程。Spring JdbcTemplate、MyBatis 是典型应用。",
-    tags: ["design", "template", "hook", "inheritance"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "design-proxy",
-    topic: "设计模式",
-    difficulty: "中等",
-    question: "JDK 动态代理与 CGLIB 代理的核心区别是？",
-    choices: ["JDK 基于接口，CGLIB 基于子类", "JDK 基于子类，CGLIB 基于接口", "两者完全相同", "JDK 更快且无限制"],
-    correct: 0,
-    explanation: "JDK 动态代理要求目标实现接口（Proxy.newProxyInstance），CGLIB 通过子类化代理（Enhancer），目标不能是 final 类/方法。Spring AOP 默认 JDK 代理，无接口时降级 CGLIB。",
-    tags: ["design", "proxy", "aop", "dynamic", "cglib"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "design-composite",
-    topic: "设计模式",
-    difficulty: "简单",
-    question: "组合模式（Composite）的核心适用场景是？",
-    choices: ["单一对象处理", "树形结构，叶子与容器统一处理", "数据库连接", "线程池"],
-    correct: 1,
-    explanation: "Composite 将对象组织为树形结构，叶子和容器实现相同接口，客户端无需区分。典型：文件系统、UI 组件、组织架构。",
-    tags: ["design", "composite", "tree", "file"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "design-iterator",
-    topic: "设计模式",
-    difficulty: "简单",
-    question: "迭代器模式（Iterator）解决了什么问题？",
-    choices: ["创建对象", "统一遍历不同集合，不暴露内部结构", "多线程安全", "序列化对象"],
-    correct: 1,
-    explanation: "Iterator 提供统一遍历接口（hasNext/next），不同集合（List/Set/Map）可提供各自迭代器，客户端无需知道内部结构。Java 内置 Iterator/ListIterator。",
-    tags: ["design", "iterator", "traverse", "collection"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "design-srp",
-    topic: "设计模式",
-    difficulty: "简单",
-    question: "简述单一职责原则（SRP）。",
-    choices: [],
-    correct: "一个类或模块应该只有一个引起它变化的原因。违反示例：UserService 同时处理数据库操作、短信通知、日志记录。修正：拆分 UserRepository、NotificationService、AuditService。好处：可维护性高、测试简单、复用性强。",
-    type: "short",
-    shortAnswer: "一个类或模块应该只有一个引起它变化的原因。违反示例：UserService 同时处理数据库操作、短信通知、日志记录。修正：拆分 UserRepository、NotificationService、AuditService。好处：可维护性高、测试简单、复用性强。",
-    explanation: "",
-    tags: ["design", "solid", "srp", "principle"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "design-dip",
-    topic: "设计模式",
-    difficulty: "中等",
-    question: "依赖倒置原则（DIP）的核心是？",
-    choices: ["高层依赖低层具体实现", "高层依赖抽象，低层实现抽象", "避免所有依赖", "仅使用接口"],
-    correct: 1,
-    explanation: "高层模块不应依赖低层模块的具体实现，二者都应依赖抽象。抽象不应依赖细节，细节应依赖抽象。通过构造器注入/Setter 注入实现，配合 IoC 容器。",
-    tags: ["design", "solid", "dip", "ioc", "injection"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "jvm-memory-model",
-    topic: "JVM",
-    difficulty: "简单",
-    question: "JVM 运行时数据区中，线程私有的区域有哪些？",
-    choices: ["堆、方法区", "程序计数器、虚拟机栈、本地方法栈", "堆、虚拟机栈", "方法区、运行时常量池"],
-    correct: 1,
-    explanation: "线程私有：程序计数器、虚拟机栈、本地方法栈。线程共享：堆、方法区（元空间）、运行时常量池。",
-    tags: ["memory-model", "thread-private"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "jvm-oom-scenarios",
-    topic: "JVM",
-    difficulty: "中等",
-    question: "列举 5 种常见 OOM 场景及排查思路。",
-    choices: [],
-    correct: "1. Java Heap OOM：-Xms/-Xmx 过小、对象泄漏 -> MAT 分析 dominator_tree。\n2. Metaspace OOM：类加载过多、动态代理生成类 -> -XX:MaxMetaspaceSize、排查 CGlib/动态代理。\n3. StackOverflowError：递归过深、循环调用 -> -Xss 增大、检查调用栈。\n4. Direct Memory OOM：NIO ByteBuffer.allocateDirect、Netty 泄漏 -> -XX:MaxDirectMemorySize、排查 Cleaner。\n5. GC Overhead Limit Exceeded：堆太小、对象存活率高 -> 调大堆、优化对象生命周期。",
-    type: "short",
-    shortAnswer: "1. Java Heap OOM：-Xms/-Xmx 过小、对象泄漏 -> MAT 分析 dominator_tree。\n2. Metaspace OOM：类加载过多、动态代理生成类 -> -XX:MaxMetaspaceSize、排查 CGlib/动态代理。\n3. StackOverflowError：递归过深、循环调用 -> -Xss 增大、检查调用栈。\n4. Direct Memory OOM：NIO ByteBuffer.allocateDirect、Netty 泄漏 -> -XX:MaxDirectMemorySize、排查 Cleaner。\n5. GC Overhead Limit Exceeded：堆太小、对象存活率高 -> 调大堆、优化对象生命周期。",
-    explanation: "生产排查：jstat -gcutil 观察 GC 频率 -> jmap -histo:live 看对象分布 -> MAT 深度分析。Arthas dashboard 实时观测。",
-    tags: ["oom", "troubleshooting", "mat"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "jvm-gc-generational",
-    topic: "JVM",
-    difficulty: "中等",
-    question: "为什么要分代收集？新生代/老年代特点？常用收集器组合？",
-    choices: [],
-    correct: "分代假说：绝大多数对象朝生夕灭（新生代），少量对象长期存活（老年代）。\n新生代：Eden + S0 + S1，Minor GC 频繁快，复制算法。\n老年代：Major/Full GC 耗时长，标记-整理/标记-清除。\n常用组合：Parallel Scavenge + Parallel Old（吞吐优先）；CMS + ParNew（低延迟，JDK 14 移除）；G1（区域化、可预测停顿，JDK 9+ 默认）；ZGC/Shenandoah（亚毫秒级，大内存）。",
-    type: "short",
-    shortAnswer: "分代假说：绝大多数对象朝生夕灭（新生代），少量对象长期存活（老年代）。\n新生代：Eden + S0 + S1，Minor GC 频繁快，复制算法。\n老年代：Major/Full GC 耗时长，标记-整理/标记-清除。\n常用组合：Parallel Scavenge + Parallel Old（吞吐优先）；CMS + ParNew（低延迟，JDK 14 移除）；G1（区域化、可预测停顿，JDK 9+ 默认）；ZGC/Shenandoah（亚毫秒级，大内存）。",
-    explanation: "面试必考：G1 Region/Remembered Set/SATB；ZGC 着色指针/读屏障；CMS 并发标记/重标记/预清理。",
-    tags: ["generational-gc", "g1", "zgc", "cms"],
-    prerequisites: [],
-    estimatedMinutes: 6,
-    referenceLinks: []
-  },
-  {
-    id: "jvm-g1-detail",
-    topic: "JVM",
-    difficulty: "困难",
-    question: "G1 垃圾收集器的 Remembered Set (RSet) 作用是？",
-    choices: ["记录每个 Region 的对象大小", "记录跨 Region 的引用关系，避免全堆扫描", "记录 GC 根节点", "记录对象年龄"],
-    correct: 1,
-    explanation: "RSet 是反向指针表：每个 Region 维护一个 RSet，记录其他 Region 指向该 Region 的引用（卡表实现）。Young GC 只需扫描 Young Region 的 RSet，无需扫描全老年代，实现增量收集。",
-    tags: ["g1", "remembered-set", "card-table"],
-    prerequisites: ["jvm-gc-generational"],
-    estimatedMinutes: 4,
-    referenceLinks: []
-  },
-  {
-    id: "jvm-class-loading",
-    topic: "JVM",
-    difficulty: "中等",
-    question: "类加载 5 个阶段？双亲委派模型？打破双亲委派场景？",
-    choices: [],
-    correct: "加载 -> 验证 -> 准备 -> 解析 -> 初始化。\n双亲委派：子类加载器收到请求，先委派父加载器，父无法加载才自己加载。\n打破场景：1. JDK 9+ 模块化；2. 线程上下文类加载器；3. 热部署/OSGi；4. SPI（JDBC DriverManager、加密提供者）；5. 自定义类加载器重写 loadClass。",
-    type: "short",
-    shortAnswer: "加载 -> 验证 -> 准备 -> 解析 -> 初始化。\n双亲委派：子类加载器收到请求，先委派父加载器，父无法加载才自己加载。\n打破场景：1. JDK 9+ 模块化；2. 线程上下文类加载器；3. 热部署/OSGi；4. SPI（JDBC DriverManager、加密提供者）；5. 自定义类加载器重写 loadClass。",
-    explanation: "双亲委派保证核心类安全、避免重复加载。SPI 依赖 TCCL 反向委派。",
-    tags: ["class-loading", "parent-delegation", "spi"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "jvm-stringtable-jdk7",
-    topic: "JVM",
-    difficulty: "中等",
-    question: "JDK 7 将字符串常量池从永久代移至堆的主要原因？",
-    choices: ["提高字符串访问速度", "避免 PermGen OOM，便于调优", "支持字符串去重", "简化 GC 实现"],
-    correct: 1,
-    explanation: "PermGen 大小固定且难调优，intern 大量字符串易 OOM。移至堆后受 -Xmx 统一管理，且可被 GC 回收。JDK 8 移除 PermGen，引入 Metaspace（元空间，本地内存）。",
-    tags: ["string-table", "permgen", "metaspace"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "jvm-safepoint",
-    topic: "JVM",
-    difficulty: "困难",
-    question: "什么是 Safepoint？哪些操作需要 Safepoint？如何排查 Safepoint 过长？",
-    choices: [],
-    correct: "Safepoint：所有 Java 线程阻塞、处于可分析状态（OopMap 准确）的点。JVM 只有在 Safepoint 才能进行 GC、偏向锁撤销、代码反优化、线程Dump、类重定义。\n触发：-XX:+PrintSafepointStatistics -XX:PrintSafepointStatisticsCount=1\n排查：-XX:+PrintGCApplicationStoppedTime 观察停顿；Arthas safepoint 查看阻塞原因；常见：大对象分配、偏向锁撤销、JNI 临界区、显式 GC。",
-    type: "short",
-    shortAnswer: "Safepoint：所有 Java 线程阻塞、处于可分析状态（OopMap 准确）的点。JVM 只有在 Safepoint 才能进行 GC、偏向锁撤销、代码反优化、线程Dump、类重定义。\n触发：-XX:+PrintSafepointStatistics -XX:PrintSafepointStatisticsCount=1\n排查：-XX:+PrintGCApplicationStoppedTime 观察停顿；Arthas safepoint 查看阻塞原因；常见：大对象分配、偏向锁撤销、JNI 临界区、显式 GC。",
-    explanation: "Safepoint 过长会导致 STW 时间不可控。生产环境建议开启 Safepoint 日志监控。",
-    tags: ["safepoint", "stw", "diagnosis"],
-    prerequisites: [],
-    estimatedMinutes: 6,
-    referenceLinks: []
-  },
-  {
-    id: "jvm-arthas-usage",
-    topic: "JVM",
-    difficulty: "中等",
-    question: "使用 Arthas 排查 CPU 飙高：thread -n 5 找热点线程 -> jad 反编译 -> trace 方法耗时。",
-    choices: [],
-    correct: "# 1. 找 CPU 最高的线程\nthread -n 5\n# 2. 反编译可疑类\njad com.example.Demo\n# 3. 方法耗时统计\ntrace com.example.Demo heavyMethod\n# 4. 观察方法参数/返回值\nwatch com.example.Demo heavyMethod \"{params,returnObj}\" -x 2\n# 5. 火焰图\nprofiler start\nsleep 60\nprofiler stop -o /tmp/flame.html",
-    type: "code",
-    codeHint: "",
-    referenceSolution: "",
-    testCases: [{"input": "N/A", "expectedOutput": "Manual check", "description": "Architectural"}],
-    explanation: "Arthas 是阿里开源 Java 诊断神器，无需重启、无侵入。面试加分项：熟练用 Arthas 定位线上问题。",
-    tags: ["arthas", "diagnosis", "cpu"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "jvm-jit-optimization",
-    topic: "JVM",
-    difficulty: "困难",
-    question: "JIT 编译优化：逃逸分析、标量替换、锁消除、锁粗化、方法内联。各自原理？",
-    choices: [],
-    correct: "逃逸分析：判断对象作用域，不逃逸则栈上分配/标量替换/锁消除。\n标量替换：将对象拆解为局部变量，减少堆分配。\n锁消除：检测到锁对象只被单线程访问，消除同步。\n锁粗化：连续对同一对象加锁/解锁，扩大锁范围减少操作。\n方法内联：将小方法调用直接展开，消除调用开销，便于进一步优化。\n\n参数：-XX:+DoEscapeAnalysis、-XX:+EliminateLocks、-XX:+Inline。",
-    type: "short",
-    shortAnswer: "逃逸分析：判断对象作用域，不逃逸则栈上分配/标量替换/锁消除。\n标量替换：将对象拆解为局部变量，减少堆分配。\n锁消除：检测到锁对象只被单线程访问，消除同步。\n锁粗化：连续对同一对象加锁/解锁，扩大锁范围减少操作。\n方法内联：将小方法调用直接展开，消除调用开销，便于进一步优化。\n\n参数：-XX:+DoEscapeAnalysis、-XX:+EliminateLocks、-XX:+Inline。",
-    explanation: "这些优化是 JIT 运行时动态进行的，解释了为什么预热后性能提升巨大。",
-    tags: ["jit", "escape-analysis", "inlining"],
-    prerequisites: [],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "jvm-direct-memory",
-    topic: "JVM",
-    difficulty: "中等",
-    question: "DirectByteBuffer 分配的直接内存，何时释放？",
-    choices: ["显式调用 free()", "GC 时由 Cleaner 释放", "JVM 退出时释放", "ByteBuffer 实例被 GC 时立即释放"],
-    correct: 1,
-    explanation: "DirectByteBuffer 持有 Cleaner（PhantomReference），关联 DirectBuffer 释放逻辑。ByteBuffer 对象被 GC -> ReferenceHandler 线程处理 PhantomReference -> 调用 Cleaner.clean() 释放直接内存。若不及时 GC，直接内存可能耗尽。可用 -XX:MaxDirectMemorySize 限制。",
-    tags: ["direct-memory", "cleaner", "phantom-reference"],
-    prerequisites: [],
-    estimatedMinutes: 4,
-    referenceLinks: []
-  },
-  {
-    id: "mq-rabbitmq-exchange-types",
-    topic: "消息队列",
-    difficulty: "简单",
-    question: "RabbitMQ 的三种核心 Exchange 类型是？",
-    choices: ["Direct, Fanout, Topic", "Queue, Binding, Route", "Publish, Subscribe, Pull", "Sync, Async, Defer"],
-    correct: 0,
-    explanation: "Direct：精确路由（routing_key 完全匹配）。Fanout：广播（忽略 routing_key）。Topic：主题（支持通配符 * / #）。Headers：基于消息头匹配，较少用。",
-    tags: ["mq", "rabbitmq", "exchange", "routing"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "mq-kafka-partition",
-    topic: "消息队列",
-    difficulty: "中等",
-    question: "Kafka 中 Partition 的作用不包括？",
-    choices: ["提高并发度", "实现消息顺序", "提高可用性", "减少单机存储"],
-    correct: 3,
-    explanation: "Partition 作用：提高并发度（多消费者并行）、实现顺序（单 Partition 内 FIFO）、提高可用性（多副本 ISR）。不减少单机存储，反而增加副本开销。",
-    tags: ["mq", "kafka", "partition", "concurrency"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "mq-kafka-ack",
-    topic: "消息队列",
-    difficulty: "中等",
-    question: "Kafka acks=all 的含义是？",
-    choices: ["Leader 收到即返回", "所有 ISR 副本都收到才返回", "不返回确认", "仅 Follower 收到"],
-    correct: 1,
-    explanation: "acks=all（-1）：Leader 等待所有 ISR 副本都确认后才返回，最安全但延迟最高。acks=1：Leader 收到即返回。acks=0：发送即返回，不等待。",
-    tags: ["mq", "kafka", "acks", "replication"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "mq-rocketmq",
-    topic: "消息队列",
-    difficulty: "中等",
-    question: "RocketMQ 与 Kafka 的核心差异不包括？",
-    choices: ["RocketMQ 支持事务消息", "RocketMQ 延迟消息", "RocketMQ 基于文件存储", "RocketMQ 无 Rebalance"],
-    correct: 2,
-    explanation: "RocketMQ 也基于 CommitLog 文件存储。差异：事务消息（半消息/回查）、延迟消息（18 级）、文件保留策略（删除优于压缩）、消费 Rebalance 更轻。",
-    tags: ["mq", "rocketmq", "transaction", "delay"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "mq-pub-sub",
-    topic: "消息队列",
-    difficulty: "简单",
-    question: "消息队列中，Pub/Sub 模型的特点是？",
-    choices: ["点对点一对一", "一对多广播，消费完即删除", "发布订阅，多消费者可重复消费", "按优先级投递"],
-    correct: 2,
-    explanation: "Pub/Sub：发布者发布到 Topic，多个订阅者各自收到完整副本，可重复消费。点对点是 Queue 模型，消息消费后删除。",
-    tags: ["mq", "pubsub", "topic", "fanout"],
-    prerequisites: [],
-    estimatedMinutes: 1,
-    referenceLinks: []
-  },
-  {
-    id: "mq-at-least-once",
-    topic: "消息队列",
-    difficulty: "困难",
-    question: "如何实现 Kafka At Least Once？幂等 Producer + 事务解决什么问题？",
-    choices: ["仅解决重复", "仅解决乱序", "解决重复 + 跨 Partition 原子写", "解决丢失 + 乱序"],
-    correct: 2,
-    explanation: "幂等 Producer（enable.idempotence=true）解决单会话单 Partition 内重复。事务 Producer 解决跨 Partition 原子写（同时成功/失败），结合消费端手动提交实现 At Least Once。",
-    tags: ["mq", "kafka", "idempotence", "transaction", "exactly-once"],
-    prerequisites: [],
-    estimatedMinutes: 4,
-    referenceLinks: []
-  },
-  {
-    id: "mq-consumer-group",
-    topic: "消息队列",
-    difficulty: "中等",
-    question: "RabbitMQ 中同一个 Queue 被多个 Consumer 监听时，消息如何分配？",
-    choices: ["每个 Consumer 收到全量", "轮询分发 Round Robin", "随机分发", "竞争获取，失败重试"],
-    correct: 1,
-    explanation: "RabbitMQ 默认轮询分发。Prefetch 控制 Unacked 数量。如果 Consumer 不同组，每个组收到全量副本。",
-    tags: ["mq", "rabbitmq", "consumer", "round-robin"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "mq-dead-letter",
-    topic: "消息队列",
-    difficulty: "中等",
-    question: "RabbitMQ 死信队列（DLX）的触发条件有哪些？",
-    choices: [],
-    correct: "1) 消息被拒绝（basic.reject/basic.nax），requeue=false。2) 消息 TTL 过期（队列或消息级）。3) 队列达到最大长度（x-max-length）。DLX 绑定到死信交换机，通常另起死信队列消费。用于重试/延迟/兜底。",
-    type: "short",
-    shortAnswer: "1) 消息被拒绝（basic.reject/basic.nax），requeue=false。2) 消息 TTL 过期（队列或消息级）。3) 队列达到最大长度（x-max-length）。DLX 绑定到死信交换机，通常另起死信队列消费。用于重试/延迟/兜底。",
-    explanation: "",
-    tags: ["mq", "rabbitmq", "dlx", "dead-letter", "retry"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "mq-kafka-isr",
-    topic: "消息队列",
-    difficulty: "困难",
-    question: "Kafka ISR（In-Sync Replicas）的含义是？",
-    choices: ["所有副本", "与 Leader 同步的副本集合", "已确认的消费者", "只读 Follower"],
-    correct: 1,
-    explanation: "ISR：与 Leader 保持同步的 Follower 集合。Leader 掉线后从 ISR 中选新 Leader。replica.lag.time.max.ms 控制同步超时。",
-    tags: ["mq", "kafka", "isr", "replication", "leader"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "mq-order",
-    topic: "消息队列",
-    difficulty: "中等",
-    question: "RocketMQ 实现消息顺序消费的核心条件是？",
-    choices: ["全局顺序", "同队列内 FIFO，单线程消费", "按时间戳排序", "设置消息优先级"],
-    correct: 1,
-    explanation: "顺序消息要求：相同业务标识的消息发到同一队列，消费者单线程/队列内严格顺序消费。局部顺序即可满足大多数场景。",
-    tags: ["mq", "rocketmq", "order", "fifo"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "mq-backpressure",
-    topic: "消息队列",
-    difficulty: "中等",
-    question: "简述 Kafka Consumer 的反压机制。",
-    choices: [],
-    correct: "Consumer 通过拉取模型控制速度。每次 poll 拉取 max.poll.records 条，处理完后再次 poll。如果消费慢，不主动拉取，Broker 不推送。max.poll.interval.ms 控制最大消费间隔，超时则触发 Rebalance。Consumer Group 动态扩缩容实现背压。",
-    type: "short",
-    shortAnswer: "Consumer 通过拉取模型控制速度。每次 poll 拉取 max.poll.records 条，处理完后再次 poll。如果消费慢，不主动拉取，Broker 不推送。max.poll.interval.ms 控制最大消费间隔，超时则触发 Rebalance。Consumer Group 动态扩缩容实现背压。",
-    explanation: "",
-    tags: ["mq", "kafka", "backpressure", "consumer", "poll"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "mq-spring-listener",
-    topic: "消息队列",
-    difficulty: "中等",
-    question: "@RabbitListener 和 @KafkaListener 的共同关注点？",
-    choices: [],
-    correct: "共同关注点：1) 并发控制（concurrency 设置线程数）。2) 手动 ACK（ackMode 控制确认时机）。3) 错误处理（errorHandler/SeekToCurrentErrorHandler）。4) 重试（RetryTemplate/DeadLetterPublishingRecoverer）。5) 消息转换（MessageConverter）。6) 监听容器生命周期管理。",
-    type: "short",
-    shortAnswer: "共同关注点：1) 并发控制（concurrency 设置线程数）。2) 手动 ACK（ackMode 控制确认时机）。3) 错误处理（errorHandler/SeekToCurrentErrorHandler）。4) 重试（RetryTemplate/DeadLetterPublishingRecoverer）。5) 消息转换（MessageConverter）。6) 监听容器生命周期管理。",
-    explanation: "",
-    tags: ["mq", "spring", "listener", "ack", "retry"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "mq-kafka-compact",
-    topic: "消息队列",
-    difficulty: "困难",
-    question: "Kafka log.cleanup.policy=compact 的含义是？",
-    choices: ["按大小删除", "按时间删除", "保留最后一条相同 key", "只保留最新消息"],
-    correct: 2,
-    explanation: "Compact：对相同 key 的消息只保留最后一条（按 offset 最大），适合 changelog/配置同步/状态快照。不会主动删除旧 segment，配合 delete 使用。",
-    tags: ["mq", "kafka", "compact", "cleanup", "key"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "mysql-index-bplus",
-    topic: "MySQL",
-    difficulty: "中等",
-    question: "MySQL InnoDB 为什么用 B+ 树做索引？相比 B 树/Hash/红黑树优势？",
-    choices: [],
-    correct: "B+ 树：非叶子节点只存键，叶子节点存数据 + 双向链表。\n优势：\n1. 范围查询：叶子链表 O(1) 遍历，B 树需中序遍历，Hash 不支持。\n2. 全表扫描：只需遍历叶子链表，B 树需遍历所有节点。\n3. 非叶子节点只存键，单页存更多键 -> 树高更低（通常 3 层存 2000 万），磁盘 IO 少。\n4. 所有查询走到叶子，性能稳定；B 树非叶子也存数据，命中非叶子快但不稳定。\n\nHash 索引：仅等值查询 O(1)，不支持范围/排序/前缀匹配。\n红黑树：内存结构，节点分散，磁盘 IO 不友好。",
-    type: "short",
-    shortAnswer: "B+ 树：非叶子节点只存键，叶子节点存数据 + 双向链表。\n优势：\n1. 范围查询：叶子链表 O(1) 遍历，B 树需中序遍历，Hash 不支持。\n2. 全表扫描：只需遍历叶子链表，B 树需遍历所有节点。\n3. 非叶子节点只存键，单页存更多键 -> 树高更低（通常 3 层存 2000 万），磁盘 IO 少。\n4. 所有查询走到叶子，性能稳定；B 树非叶子也存数据，命中非叶子快但不稳定。\n\nHash 索引：仅等值查询 O(1)，不支持范围/排序/前缀匹配。\n红黑树：内存结构，节点分散，磁盘 IO 不友好。",
-    explanation: "面试必考：聚簇索引/二级索引回表、覆盖索引、最左前缀原则、索引下推 (ICP)。",
-    tags: ["bplus-tree", "index", "innodb"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "mysql-clustered-index",
-    topic: "MySQL",
-    difficulty: "中等",
-    question: "InnoDB 聚簇索引特点，错误的是？",
-    choices: ["主键索引即聚簇索引，叶子节点存完整行数据", "二级索引叶子节点存主键值，查询需回表", "表必须有主键，否则 InnoDB 会隐式创建 6 字节 ROW_ID", "聚簇索引树高通常为 3 层，可存千万行数据"],
-    correct: 3,
-    explanation: "3 层 B+ 树（根/分支/叶子）约存 2000 万行（16KB 页、主键 8 字节、指针 6 字节）。千万行通常 2-3 层。选项 D 说法不准确。",
-    tags: ["clustered-index", "secondary-index", "row-id"],
-    prerequisites: ["mysql-index-bplus"],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "mysql-mvcc",
-    topic: "MySQL",
-    difficulty: "困难",
-    question: "InnoDB MVCC 实现原理：版本链、ReadView、一致性读 vs 当前读。",
-    choices: [],
-    correct: "版本链：每行隐藏列 DB_TRX_ID(事务ID)、DB_ROLL_PTR(回滚指针)。更新时旧版本经 undo log 串成链。\nReadView：SELECT 时生成，包含：m_ids(活跃事务ID列表)、min_trx_id、max_trx_id、creator_trx_id。\n可见性判断：\n- trx_id < min_trx_id：已提交，可见\\n- trx_id >= max_trx_id：未提交，不可见\\n- min_trx_id <= trx_id < max_trx_id：在 m_ids 中不可见，不在可见\n\n一致性读：普通 SELECT，读 ReadView 可见版本（RC 每次生成，RR 首次生成复用）。\n当前读：SELECT ... LOCK IN SHARE MODE / FOR UPDATE、INSERT/UPDATE/DELETE，读最新版本并加锁。",
-    type: "short",
-    shortAnswer: "版本链：每行隐藏列 DB_TRX_ID(事务ID)、DB_ROLL_PTR(回滚指针)。更新时旧版本经 undo log 串成链。\nReadView：SELECT 时生成，包含：m_ids(活跃事务ID列表)、min_trx_id、max_trx_id、creator_trx_id。\n可见性判断：\n- trx_id < min_trx_id：已提交，可见\\n- trx_id >= max_trx_id：未提交，不可见\\n- min_trx_id <= trx_id < max_trx_id：在 m_ids 中不可见，不在可见\n\n一致性读：普通 SELECT，读 ReadView 可见版本（RC 每次生成，RR 首次生成复用）。\n当前读：SELECT ... LOCK IN SHARE MODE / FOR UPDATE、INSERT/UPDATE/DELETE，读最新版本并加锁。",
-    explanation: "RR 可重复读靠 ReadView 复用 + Next-Key Lock 解决幻读。RC 每次 SELECT 生成新 ReadView，不可重复读。",
-    tags: ["mvcc", "readview", "undo-log", "rr-vs-rc"],
-    prerequisites: [],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "mysql-lock-types",
-    topic: "MySQL",
-    difficulty: "中等",
-    question: "InnoDB 行锁类型不包括？",
-    choices: ["Record Lock (记录锁)", "Gap Lock (间隙锁)", "Next-Key Lock (临键锁)", "Page Lock (页面锁)"],
-    correct: 3,
-    explanation: "InnoDB 行锁三种：Record Lock(索引记录)、Gap Lock(索引间隙)、Next-Key Lock(Record+Gap，左开右闭)。Page Lock 是 MyISAM/内存表。意向锁(IX/IS)是表级锁。",
-    tags: ["row-lock", "gap-lock", "next-key-lock"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "mysql-deadlock",
-    topic: "MySQL",
-    difficulty: "困难",
-    question: "MySQL 死锁常见场景？如何排查与避免？",
-    choices: [],
-    correct: "场景：\n1. 多事务按不同顺序更新同组记录（A 更新 1->2，B 更新 2->1）\\n2. 索引不命中导致锁升级为表锁/大范围 Next-Key Lock\\n3. Gap Lock 相互等待（RR 隔离级别）\\n\n排查：SHOW ENGINE INNODB STATUS 查看 LATEST DETECTED DEADLOCK。\n避免：\\n- 固定顺序访问表/行\\n- 合理设计索引，避免全表扫描锁升级\\n- RC 隔离级别减少 Gap Lock\\n- 事务尽量短，避免用户交互在事务中\\n- innodb_lock_wait_timeout 设置合理超时",
-    type: "short",
-    shortAnswer: "场景：\n1. 多事务按不同顺序更新同组记录（A 更新 1->2，B 更新 2->1）\\n2. 索引不命中导致锁升级为表锁/大范围 Next-Key Lock\\n3. Gap Lock 相互等待（RR 隔离级别）\\n\n排查：SHOW ENGINE INNODB STATUS 查看 LATEST DETECTED DEADLOCK。\n避免：\\n- 固定顺序访问表/行\\n- 合理设计索引，避免全表扫描锁升级\\n- RC 隔离级别减少 Gap Lock\\n- 事务尽量短，避免用户交互在事务中\\n- innodb_lock_wait_timeout 设置合理超时",
-    explanation: "死锁是并发系统必然现象，关键是快速检测回滚 + 业务层重试。InnoDB 采用等待图算法主动检测死锁。",
-    tags: ["deadlock", "lock-wait", "innodb-status"],
-    prerequisites: ["mysql-lock-types"],
-    estimatedMinutes: 6,
-    referenceLinks: []
-  },
-  {
-    id: "mysql-explain",
-    topic: "MySQL",
-    difficulty: "中等",
-    question: "EXPLAIN 关键列含义：type、key、rows、Extra。如何判断索引生效？",
-    choices: [],
-    correct: "type（访问类型，从好到坏）：system > const > eq_ref > ref > range > index > ALL\\nkey：实际使用的索引\\nkey_len：索引长度，推断联合索引用了几列\\nrows：预估扫描行数\\nExtra：Using index(覆盖索引)、Using where(回表过滤)、Using temporary(临时表)、Using filesort(外部排序)、Using index condition(ICP)\\n\n索引生效判断：type 在 ref/range 以上、key 不为 NULL、Extra 无 Using temporary/filesort。",
-    type: "short",
-    shortAnswer: "type（访问类型，从好到坏）：system > const > eq_ref > ref > range > index > ALL\\nkey：实际使用的索引\\nkey_len：索引长度，推断联合索引用了几列\\nrows：预估扫描行数\\nExtra：Using index(覆盖索引)、Using where(回表过滤)、Using temporary(临时表)、Using filesort(外部排序)、Using index condition(ICP)\\n\n索引生效判断：type 在 ref/range 以上、key 不为 NULL、Extra 无 Using temporary/filesort。",
-    explanation: "ICP(Index Condition Pushdown)：MySQL 5.6+，存储层直接过滤索引条件，减少回表。",
-    tags: ["explain", "index-condition-pushdown", "covering-index"],
-    prerequisites: [],
-    estimatedMinutes: 4,
-    referenceLinks: []
-  },
-  {
-    id: "mysql-large-pagination",
-    topic: "MySQL",
-    difficulty: "中等",
-    question: "千万级数据深分页优化：LIMIT 1000000, 10 优化方案。",
-    choices: [],
-    correct: "方案 1：子查询延迟关联\nSELECT * FROM t WHERE id >= (SELECT id FROM t ORDER BY id LIMIT 1000000, 1) ORDER BY id LIMIT 10;\n\n方案 2：游标/ID 记录法（前端传 last_id）\nSELECT * FROM t WHERE id > 1000000 ORDER BY id LIMIT 10;\n\n方案 3：覆盖索引 + 子查询\nSELECT * FROM t WHERE id IN (SELECT id FROM t ORDER BY id LIMIT 1000000, 10);\n\n核心：避免扫描 100 万行再丢弃，利用索引定位起始位置。",
-    type: "code",
-    codeHint: "",
-    referenceSolution: "",
-    testCases: [{"input": "N/A", "expectedOutput": "Manual check", "description": "Architectural"}],
-    explanation: "业务上尽量避免深分页（搜索/滚动加载替代翻页）。",
-    tags: ["pagination", "deep-paging", "optimization"],
-    prerequisites: ["mysql-explain"],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "mysql-n-plus-one",
-    topic: "MySQL",
-    difficulty: "中等",
-    question: "什么是 N+1 查询问题？典型场景？",
-    choices: ["1 次查询主表，N 次查询关联表", "N 次查询主表，1 次查询关联表", "N+1 个事务并发", "连接池耗尽"],
-    correct: 0,
-    explanation: "ORM 框架懒加载典型问题：查用户列表(1) -> 遍历查每个用户订单(N)。解决：JOIN 查询 / 批量加载 / EntityGraph / @EntityGraph / fetch join。",
-    tags: ["n-plus-one", "orm", "lazy-loading"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "mysql-sharding",
-    topic: "MySQL",
-    difficulty: "困难",
-    question: "分库分表策略：水平拆分算法（范围/Hash/一致性Hash/雪花ID）、分布式事务、全局唯一ID。",
-    choices: [],
-    correct: "拆分算法：\\n1. 范围分片：按时间/ID 范围，易扩容，但热点数据倾斜\\n2. Hash 取模：均匀，扩容需迁移数据（一致性 Hash 解决）\\n3. 一致性 Hash：环形结构，虚拟节点减少倾斜，扩容仅迁移部分\\n4. 雪花 ID：64 位 (1bit符号+41bit时间+10bit机器+12bit序列)，趋势递增利于 B+ 树\\n\\n分布式事务：Seata AT 模式(代理数据源+全局锁)、TCC(补偿)、Saga(编排)\\n\\n全局 ID：雪花算法 / Leaf(美团) / TinyID(滴滴) / 数据库号段模式",
-    type: "short",
-    shortAnswer: "拆分算法：\\n1. 范围分片：按时间/ID 范围，易扩容，但热点数据倾斜\\n2. Hash 取模：均匀，扩容需迁移数据（一致性 Hash 解决）\\n3. 一致性 Hash：环形结构，虚拟节点减少倾斜，扩容仅迁移部分\\n4. 雪花 ID：64 位 (1bit符号+41bit时间+10bit机器+12bit序列)，趋势递增利于 B+ 树\\n\\n分布式事务：Seata AT 模式(代理数据源+全局锁)、TCC(补偿)、Saga(编排)\\n\\n全局 ID：雪花算法 / Leaf(美团) / TinyID(滴滴) / 数据库号段模式",
-    explanation: "分库分表引入复杂度：跨库 JOIN、分页排序、分布式事务、全局 ID。业务未到单表 2000 万/库 5000 万不建议拆分。",
-    tags: ["sharding", "consistent-hash", "snowflake", "seata"],
-    prerequisites: [],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "mysql-undo-log",
-    topic: "MySQL",
-    difficulty: "中等",
-    question: "Undo Log 两大用途？",
-    choices: ["事务回滚 + MVCC 版本链", "事务提交 + 重做日志", "崩溃恢复 + 检查点", "二阶段提交 + XA 事务"],
-    correct: 0,
-    explanation: "Undo Log：逻辑日志，记录反向操作。1) 事务回滚时反向执行；2) MVCC 读历史版本。Redo Log：物理日志，WAL 机制保证持久性。",
-    tags: ["undo-log", "mvcc", "rollback"],
-    prerequisites: ["mysql-mvcc"],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "redis-basic-data-types",
-    topic: "Redis",
-    difficulty: "简单",
-    question: "Redis 的 5 种基础数据类型是？",
-    choices: ["String, List, Set, ZSet, Hash", "String, Array, Map, Tree, Graph", "Char, Int, Float, Double, Bool", "Key, Value, Expire, TTL, Persist"],
-    correct: 0,
-    explanation: "Redis 核心 5 种：String（字符串）、List（列表）、Set（集合）、Sorted Set（有序集合）、Hash（哈希）。Stream、Bitmap、HyperLogLog 等是扩展类型。",
-    tags: ["redis", "data-types", "basic"],
-    prerequisites: [],
-    estimatedMinutes: 1,
-    referenceLinks: []
-  },
-  {
-    id: "redis-cache-common-problems",
-    topic: "Redis",
-    difficulty: "中等",
-    question: "缓存穿透、击穿、雪崩的解决方案分别是？",
-    choices: ["穿透布隆/空值缓存，击穿互斥锁/热点不过期，雪崩随机过期/集群", "穿透集群，击穿布隆，雪崩互斥锁", "穿透互斥锁，击穿布隆，雪崩空值缓存", "三者都用布隆"],
-    correct: 0,
-    explanation: "",
-    tags: ["redis", "cache", "penetration", "avalanche"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "redis-eviction-policies",
-    topic: "Redis",
-    difficulty: "中等",
-    question: "Redis 的内存淘汰策略 allkeys-lru 的含义是？",
-    choices: ["仅淘汰设置了 expire 的 key，使用 LRU", "淘汰所有 key，使用 LRU", "淘汰 expire 的 key，使用 LFU", "不淘汰，内存满则报错"],
-    correct: 1,
-    explanation: "allkeys-lru：从所有 key 中淘汰最近最少使用的。变体：volatile-lru（仅 expire 的 key）、allkeys-lfu、volatile-lfu、allkeys-random、volatile-random、volatile-ttl、noeviction。",
-    tags: ["redis", "memory", "eviction", "lru"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "redis-persistence",
-    topic: "Redis",
-    difficulty: "中等",
-    question: "Redis AOF 的 always 同步策略意味着？",
-    choices: ["每秒 fsync", "每次写操作都 fsync", "由操作系统决定", "不写 AOF"],
-    correct: 1,
-    explanation: "always：每次写操作都调用 fsync 同步到磁盘，最安全但性能最差。everysec：每秒 fsync，默认推荐。no：由 OS 决定，性能最好但可能丢更多数据。",
-    tags: ["redis", "aof", "persistence", "fsync"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "redis-cluster",
-    topic: "Redis",
-    difficulty: "困难",
-    question: "Redis Cluster 的槽位数量是多少？客户端如何路由？",
-    choices: ["1024 槽，CRC16 取模", "16384 槽，CRC16 取模", "256 槽，Hash 取模", "1024 槽，一致性 Hash"],
-    correct: 1,
-    explanation: "16384 个槽，CRC16(key) mod 16384 确定槽位。客户端可缓存槽-节点映射，直接路由；未命中时 MOVED/ASK 重定向。",
-    tags: ["redis", "cluster", "hash-slot", "routing"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "redis-transaction",
-    topic: "Redis",
-    difficulty: "中等",
-    question: "Redis MULTI/EXEC 与 WATCH 实现的是？",
-    choices: ["强一致事务，自动回滚", "乐观锁事务，条件失败则不被执行", "悲观锁事务，全程阻塞", "两阶段提交"],
-    correct: 1,
-    explanation: "WATCH 实现乐观锁：EXEC 前如果被 WATCH 的 key 被修改，事务不会执行。Redis 不支持回滚（rollback），条件失败时整个事务被拒绝。",
-    tags: ["redis", "transaction", "watch", "optimistic-lock"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "redis-lua",
-    topic: "Redis",
-    difficulty: "困难",
-    question: "Redis 执行 Lua 脚本的特性是？",
-    choices: ["原子执行，可修改多个 key", "非原子，需手动加锁", "只读，不能写", "需要 Redis 7.0+"],
-    correct: 0,
-    explanation: "Lua 脚本原子执行，可包含读写命令，适合复杂逻辑/批处理/限流。通过 EVAL/EVALSHA 执行，脚本缓存在服务端。",
-    tags: ["redis", "lua", "scripting", "atomic"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "redis-bitmap",
-    topic: "Redis",
-    difficulty: "中等",
-    question: "简述 Redis Bitmap 的典型应用场景。",
-    choices: [],
-    correct: "用户签到/打卡：SETBIT 每日位，GETBIT 查签到，BITCOUNT 统计连续签到。在线状态：每日在线/离线位。特征标记：大基数二值特征（性别/是否VIP）。优点是极省内存（1 亿用户仅 12MB），操作位级。",
-    type: "short",
-    shortAnswer: "用户签到/打卡：SETBIT 每日位，GETBIT 查签到，BITCOUNT 统计连续签到。在线状态：每日在线/离线位。特征标记：大基数二值特征（性别/是否VIP）。优点是极省内存（1 亿用户仅 12MB），操作位级。",
-    explanation: "",
-    tags: ["redis", "bitmap", "签到", "在线状态"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "redis-sortedset",
-    topic: "Redis",
-    difficulty: "中等",
-    question: "ZADD 在 Sorted Set 中已存在相同 member 时，会？",
-    choices: ["报错忽略", "更新 score 并重新排序", "忽略新 score", "删除旧 member"],
-    correct: 1,
-    explanation: "ZADD 对已存在 member 会更新 score 并按新 score 重排。返回码：0 表示已存在只更新，1 表示新插入。",
-    tags: ["redis", "sorted-set", "zadd", "score"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "redis-slowlog",
-    topic: "Redis",
-    difficulty: "简单",
-    question: "如何查看 Redis 慢查询？",
-    choices: [],
-    correct: "SLOWLOG GET 10（最近 10 条），SLOWLOG LEN（总条数），SLOWLOG RESET（清空）。通过 CONFIG SET slowlog-log-slower-than 10000 设置阈值（微秒）。默认 10000us=10ms。",
-    type: "short",
-    shortAnswer: "SLOWLOG GET 10（最近 10 条），SLOWLOG LEN（总条数），SLOWLOG RESET（清空）。通过 CONFIG SET slowlog-log-slower-than 10000 设置阈值（微秒）。默认 10000us=10ms。",
-    explanation: "",
-    tags: ["redis", "slowlog", "性能"],
-    prerequisites: [],
-    estimatedMinutes: 1,
-    referenceLinks: []
-  },
-  {
-    id: "redis-rdb",
-    topic: "Redis",
-    difficulty: "中等",
-    question: "RDB 的 COW（Copy On Write）机制发生在？",
-    choices: ["BGSAVE 时子进程直接写", "BGSAVE 时父进程写时复制页面", "AOF rewrite 时", "客户端 SET 时"],
-    correct: 1,
-    explanation: "BGSAVE fork 子进程后，父进程继续服务。子进程快照时，如果父进程写已存在的内存页，内核复制该页给子进程，保证一致性。",
-    tags: ["redis", "rdb", "cow", "bgsave"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "redis-memory",
-    topic: "Redis",
-    difficulty: "中等",
-    question: "INFO memory 中 used_memory 包含什么？",
-    choices: ["仅数据内存", "数据 + 缓冲 + 自身开销", "仅 key 内存", "仅 value 内存"],
-    correct: 1,
-    explanation: "used_memory = 数据内存 + 缓冲内存 + 自身运行时开销。更准确看 used_memory_dataset。Redis maxmemory 控制上限。",
-    tags: ["redis", "memory", "info"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "redis-pipeline",
-    topic: "Redis",
-    difficulty: "中等",
-    question: "Redis Pipeline 与 MULTI/EXEC 的核心区别是？",
-    choices: ["Pipeline 原子，MULTI 不原子", "Pipeline 不原子，MULTI 原子", "两者都不原子", "两者都原子"],
-    correct: 1,
-    explanation: "Pipeline 批量发送命令但不原子（中间可能穿插其他客户端的命令）。MULTI/EXEC 队列原子执行。Pipeline 减少 RTT，适合读多写少批量。",
-    tags: ["redis", "pipeline", "batch", "atomic"],
-    prerequisites: [],
-    estimatedMinutes: 2,
-    referenceLinks: []
-  },
-  {
-    id: "spring-bean-lifecycle",
-    topic: "Spring",
-    difficulty: "中等",
-    question: "Spring Bean 生命周期完整流程？包含哪些扩展点？",
-    choices: [],
-    correct: "1. 实例化 -> 2. 属性填充 -> 3. 初始化前 -> 4. 初始化 -> 5. 初始化后 -> 6. 使用 -> 7. 销毁\n扩展点：\n- InstantiationAwareBeanPostProcessor.postProcessBefore/AfterInstantiation\n- BeanPostProcessor.postProcessBefore/AfterInitialization\n- InitializingBean.afterPropertiesSet / @PostConstruct / init-method\n- DisposableBean.destroy / @PreDestroy / destroy-method\n- BeanFactoryPostProcessor (BeanDefinition 处理)\n- FactoryBean.getObject()\n- SmartInitializingSingleton.afterSingletonsInstantiated",
-    type: "short",
-    shortAnswer: "1. 实例化 -> 2. 属性填充 -> 3. 初始化前 -> 4. 初始化 -> 5. 初始化后 -> 6. 使用 -> 7. 销毁\n扩展点：\n- InstantiationAwareBeanPostProcessor.postProcessBefore/AfterInstantiation\n- BeanPostProcessor.postProcessBefore/AfterInitialization\n- InitializingBean.afterPropertiesSet / @PostConstruct / init-method\n- DisposableBean.destroy / @PreDestroy / destroy-method\n- BeanFactoryPostProcessor (BeanDefinition 处理)\n- FactoryBean.getObject()\n- SmartInitializingSingleton.afterSingletonsInstantiated",
-    explanation: "面试高频：BeanPostProcessor vs BeanFactoryPostProcessor 区别、循环依赖三级缓存解决、AOP 代理创建时机（初始化后）。",
-    tags: ["bean-lifecycle", "beanpostprocessor", "circular-dependency"],
-    prerequisites: [],
-    estimatedMinutes: 6,
-    referenceLinks: []
-  },
-  {
-    id: "spring-circular-dependency",
-    topic: "Spring",
-    difficulty: "困难",
-    question: "Spring 如何解决循环依赖？三级缓存结构？为什么不能解决构造器循环依赖？",
-    choices: [],
-    correct: "三级缓存：\n- singletonObjects：成品 Bean\n- earlySingletonObjects：早期暴露的 Bean（属性未填充）\n- singletonFactories：ObjectFactory，用于创建代理对象\n\n流程：A 创建 -> 放入 singletonFactories -> 属性填充需 B -> B 创建 -> 属性填充需 A -> 从 singletonFactories 获取 A 的 ObjectFactory -> getObject() 返回早期引用/代理 -> B 完成 -> A 完成 -> 放入 singletonObjects\n\n构造器循环依赖无法解决：因为构造器执行前 Bean 尚未实例化，无法放入缓存暴露早期引用。只能通过 @Lazy/Setter 注入/重构设计解决。",
-    type: "short",
-    shortAnswer: "三级缓存：\n- singletonObjects：成品 Bean\n- earlySingletonObjects：早期暴露的 Bean（属性未填充）\n- singletonFactories：ObjectFactory，用于创建代理对象\n\n流程：A 创建 -> 放入 singletonFactories -> 属性填充需 B -> B 创建 -> 属性填充需 A -> 从 singletonFactories 获取 A 的 ObjectFactory -> getObject() 返回早期引用/代理 -> B 完成 -> A 完成 -> 放入 singletonObjects\n\n构造器循环依赖无法解决：因为构造器执行前 Bean 尚未实例化，无法放入缓存暴露早期引用。只能通过 @Lazy/Setter 注入/重构设计解决。",
-    explanation: "核心：提前暴露引用 + ObjectFactory 延迟创建代理。三级缓存解决 AOP 代理场景：二级缓存存原始 Bean，三级缓存存工厂，getObject() 时决定返回原始还是代理。",
-    tags: ["circular-dependency", "three-level-cache", "aop-proxy"],
-    prerequisites: ["spring-bean-lifecycle"],
-    estimatedMinutes: 8,
-    referenceLinks: []
-  },
-  {
-    id: "spring-aop-proxy",
-    topic: "Spring",
-    difficulty: "中等",
-    question: "Spring AOP 默认使用哪种代理方式？什么条件下会强制使用 CGLIB？",
-    choices: ["JDK 动态代理，目标类实现接口", "CGLIB，目标类实现接口", "JDK 动态代理，目标类未实现接口或 proxy-target-class=true", "CGLIB，目标类未实现接口或 proxy-target-class=true"],
-    correct: 3,
-    explanation: "默认：目标类实现接口用 JDK 代理，否则用 CGLIB。proxy-target-class=true 强制 CGLIB。JDK 代理只能代理接口方法；CGLIB 通过继承子类重写方法，无法代理 final/private/static 方法。Spring Boot 2.0+ 默认 proxy-target-class=true。",
-    tags: ["aop", "jdk-proxy", "cglib"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "spring-transactional-propagation",
-    topic: "Spring",
-    difficulty: "中等",
-    question: "@Transactional(propagation = Propagation.REQUIRES_NEW) 含义？",
-    choices: ["支持当前事务，无则新建", "挂起当前事务，新建独立事务", "以非事务方式运行，挂起当前事务", "抛出异常，不支持事务"],
-    correct: 1,
-    explanation: "REQUIRES_NEW：挂起当前事务，开启新事务。新事务独立提交/回滚，不影响外层。常用：日志记录、审计、补偿操作。注意：仅 public 方法生效，同类内部调用失效（需注入自身或 AOP 自调用）。",
-    tags: ["transactional", "propagation", "requires-new"],
-    prerequisites: [],
-    estimatedMinutes: 3,
-    referenceLinks: []
-  },
-  {
-    id: "spring-transactional-lost",
-    topic: "Spring",
-    difficulty: "中等",
-    question: "列举 5 种 @Transactional 失效场景。",
-    choices: [],
-    correct: "1. 方法非 public（代理无法拦截）\\n2. 同类内部调用（this.method() 绕过代理）\\n3. 异常被 catch 且未抛出（默认仅回滚 RuntimeException/Error）\\n4. 数据源未配置事务管理器 / 非 Spring 管理的 Bean\\n5. 使用了 final/static/private 方法\\n6. 数据库引擎不支持事务（MyISAM）\\n7. 传播行为设置错误（NOT_SUPPORTED/NEVER）\\n8. @EnableTransactionManagement 缺失",
-    type: "short",
-    shortAnswer: "1. 方法非 public（代理无法拦截）\\n2. 同类内部调用（this.method() 绕过代理）\\n3. 异常被 catch 且未抛出（默认仅回滚 RuntimeException/Error）\\n4. 数据源未配置事务管理器 / 非 Spring 管理的 Bean\\n5. 使用了 final/static/private 方法\\n6. 数据库引擎不支持事务（MyISAM）\\n7. 传播行为设置错误（NOT_SUPPORTED/NEVER）\\n8. @EnableTransactionManagement 缺失",
-    explanation: "同类调用解决：AopContext.currentProxy() / 注入自己 / 重构到单独类。异常处理：rollbackFor = Exception.class。",
-    tags: ["transactional", "pitfall", "self-invocation"],
-    prerequisites: ["spring-transactional-propagation"],
-    estimatedMinutes: 4,
-    referenceLinks: []
-  },
-  {
-    id: "spring-mvc-request-flow",
-    topic: "Spring",
-    difficulty: "简单",
-    question: "Spring MVC 请求处理流程：DispatcherServlet -> ？",
-    choices: [],
-    correct: "1. DispatcherServlet 接收请求\\n2. HandlerMapping 查找 Handler (Controller 方法)\\n3. HandlerAdapter 适配执行 Handler\\n4. Controller 返回 ModelAndView\\n5. ViewResolver 解析视图\\n6. 视图渲染返回响应\n\n核心组件：HandlerMapping、HandlerAdapter、HandlerInterceptor、ViewResolver、MultipartResolver、LocaleResolver、ThemeResolver、FlashMapManager。",
-    type: "short",
-    shortAnswer: "1. DispatcherServlet 接收请求\\n2. HandlerMapping 查找 Handler (Controller 方法)\\n3. HandlerAdapter 适配执行 Handler\\n4. Controller 返回 ModelAndView\\n5. ViewResolver 解析视图\\n6. 视图渲染返回响应\n\n核心组件：HandlerMapping、HandlerAdapter、HandlerInterceptor、ViewResolver、MultipartResolver、LocaleResolver、ThemeResolver、FlashMapManager。",
-    explanation: "面试常问：Interceptor 拦截点（preHandle/postHandle/afterCompletion）、异常处理 @ControllerAdvice + @ExceptionHandler。",
-    tags: ["spring-mvc", "dispatcherservlet", "handleradapter"],
-    prerequisites: [],
-    estimatedMinutes: 4,
-    referenceLinks: []
-  },
-  {
-    id: "spring-boot-autoconfig",
-    topic: "Spring",
-    difficulty: "中等",
-    question: "Spring Boot 自动装配原理？@EnableAutoConfiguration -> ？",
-    choices: [],
-    correct: "@EnableAutoConfiguration -> @Import(AutoConfigurationImportSelector.class) -> selectImports() -> SpringFactoriesLoader.loadFactoryNames() -> 读取 META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports (SB3) / spring.factories (SB2) -> 按条件 @ConditionalOnClass/OnMissingBean/OnProperty 过滤 -> 注册 BeanDefinition。\n\n核心：条件装配、按需加载、Starter 依赖传递。",
-    type: "short",
-    shortAnswer: "@EnableAutoConfiguration -> @Import(AutoConfigurationImportSelector.class) -> selectImports() -> SpringFactoriesLoader.loadFactoryNames() -> 读取 META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports (SB3) / spring.factories (SB2) -> 按条件 @ConditionalOnClass/OnMissingBean/OnProperty 过滤 -> 注册 BeanDefinition。\n\n核心：条件装配、按需加载、Starter 依赖传递。",
-    explanation: "面试重点：@Conditional 派生注解、自定义 Starter 编写、自动装配顺序 @AutoConfigureBefore/After/Order。",
-    tags: ["spring-boot", "autoconfiguration", "conditional"],
-    prerequisites: [],
-    estimatedMinutes: 5,
-    referenceLinks: []
-  },
-  {
-    id: "spring-cloud-nacos-config",
-    topic: "Spring",
-    difficulty: "中等",
-    question: "Spring Cloud Alibaba Nacos 配置中心：实现配置动态刷新。",
-    choices: [],
-    correct: "@Configuration\n@RefreshScope\npublic class NacosConfig {\n    @Value(\"${app.timeout:5000}\")\n    private int timeout;\n    \n    public int getTimeout() { return timeout; }\n}\n\n# bootstrap.yml\nspring:\n  cloud:\n    nacos:\n      config:\n        server-addr: localhost:8848\n        file-extension: yaml\n        shared-configs:\n          - data-id: common.yaml\n            refresh: true\n\n# 动态刷新原理：Nacos 客户端长轮询监听配置变更 -> 发布 ApplicationEvent -> @RefreshScope Bean 销毁重建 -> @Value 重新注入",
-    type: "code",
-    codeHint: "",
-    referenceSolution: "",
-    testCases: [{"input": "N/A", "expectedOutput": "Manual check", "description": "Architectural"}],
-    explanation: "@RefreshScope 原理：代理 Bean，获取时从上下文获取最新实例。配合 @ConfigurationProperties 更优雅。",
-    tags: ["nacos", "config-center", "refresh-scope"],
-    prerequisites: [],
-    estimatedMinutes: 6,
-    referenceLinks: []
-  },
-  {
-    id: "spring-security-filter-chain",
-    topic: "Spring",
-    difficulty: "中等",
-    question: "Spring Security 过滤器链核心过滤器顺序？OncePerRequestFilter 作用？",
-    choices: [],
-    correct: "SecurityContextPersistenceFilter -> UsernamePasswordAuthenticationFilter -> ExceptionTranslationFilter -> FilterSecurityInterceptor\n\nOncePerRequestFilter：保证每次请求只执行一次 doFilterInternal，防止转发/包含请求重复执行。继承它实现自定义过滤器（如 JWT 认证）。",
-    type: "short",
-    shortAnswer: "SecurityContextPersistenceFilter -> UsernamePasswordAuthenticationFilter -> ExceptionTranslationFilter -> FilterSecurityInterceptor\n\nOncePerRequestFilter：保证每次请求只执行一次 doFilterInternal，防止转发/包含请求重复执行。继承它实现自定义过滤器（如 JWT 认证）。",
-    explanation: "面试：认证流程、授权流程、CSRF、CORS、OAuth2 Resource Server/JWT 整合。",
-    tags: ["spring-security", "filter-chain", "onceperrequestfilter"],
-    prerequisites: [],
-    estimatedMinutes: 4,
-    referenceLinks: []
-  },
-  {
-    id: "spring-event-async",
-    topic: "Spring",
-    difficulty: "中等",
-    question: "Spring 事件发布：同步/异步/事务绑定。实现订单创建后发送 MQ 消息（事务提交后）。",
-    choices: [],
-    correct: "@Component\npublic class OrderService {\n    @Autowired ApplicationEventPublisher publisher;\n    \n    @Transactional\n    public void createOrder(Order order) {\n        orderRepository.save(order);\n        // 事务提交后发布\n        publisher.publishEvent(new OrderCreatedEvent(this, order));\n    }\n}\n\n@Component\npublic class OrderListener {\n    @Async\n    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)\n    public void handle(OrderCreatedEvent event) {\n        mqTemplate.send(\"order.topic\", event.getOrder());\n    }\n}\n\n# 关键：@TransactionalEventListener 绑定事务阶段，@Async 异步执行",
-    type: "code",
-    codeHint: "",
-    referenceSolution: "",
-    testCases: [{"input": "N/A", "expectedOutput": "Manual check", "description": "Architectural"}],
-    explanation: "TransactionalEventListener phases: BEFORE_COMMIT/AFTER_COMMIT/AFTER_ROLLBACK/AFTER_COMPLETION。避免事务回滚后消息已发送。",
-    tags: ["spring-event", "transactional-event", "async"],
-    prerequisites: [],
-    estimatedMinutes: 6,
-    referenceLinks: []
-  },
-  {
-    id: "spring-conditional-on-missing",
-    topic: "Spring",
-    difficulty: "中等",
-    question: "@ConditionalOnMissingBean 作用？",
-    choices: ["当容器中没有指定 Bean 时才装配", "当容器中有指定 Bean 时才装配", "当类路径下没有指定类时才装配", "当配置文件中没有指定属性时才装配"],
-    correct: 0,
-    explanation: "用户自定义 Bean 优先，自动装配作为兜底。配合 @ConditionalOnClass/OnProperty 实现精细控制。",
-    tags: ["conditional", "autoconfiguration"],
-    prerequisites: ["spring-boot-autoconfig"],
-    estimatedMinutes: 2,
-    referenceLinks: []
+// Auto-generated by scripts/generate-bank.js — DO NOT EDIT
+// Total: 122 questions across 10 modules
+// Generated: 2026-07-21T06:26:25.147Z
+
+var BANK = [
+  {
+    "id": "algo-01",
+    "topic": "algorithm",
+    "difficulty": "easy",
+    "question": "二分查找的时间复杂度？适用条件？",
+    "type": "choice",
+    "tags": [
+      "算法",
+      "二分查找"
+    ],
+    "explanation": "二分查找：每次排除一半，时间复杂度 O(log n)。适用：有序数组（升序/降序）、静态数据。递归/迭代实现，注意边界条件（low <= high）。",
+    "choices": [
+      "O(log n)；有序数组/列表",
+      "O(n)；无序数组",
+      "O(1)；任何数组",
+      "O(n²)；有序数组"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "algo-02",
+    "topic": "algorithm",
+    "difficulty": "medium",
+    "question": "快速排序的时间复杂度？最坏情况？如何优化？",
+    "type": "choice",
+    "tags": [
+      "算法",
+      "排序"
+    ],
+    "explanation": "快排：平均 O(n log n)，最坏 O(n²)（已排序选首元素为 pivot）。优化：随机 pivot、三路快排（Dijkstra 3-way partitioning）、小数组用插入排序。空间复杂度 O(log n)（递归栈）。",
+    "choices": [
+      "平均 O(n log n)，最坏 O(n²)（已排序）；优化：随机 pivot/三路快排/插入排序小数组",
+      "只有 O(n²)",
+      "只有 O(n)",
+      "没有优化方法"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "algo-03",
+    "topic": "algorithm",
+    "difficulty": "medium",
+    "question": "HashMap 的 get/put 时间复杂度？",
+    "type": "choice",
+    "tags": [
+      "算法",
+      "复杂度"
+    ],
+    "explanation": "get/put：平均 O(1)（哈希计算 + 定位）。最坏 O(n)（所有 key 冲突在同桶，红黑树下 O(log n)）。扩容：O(n)（遍历所有元素重新哈希）。",
+    "choices": [
+      "平均 O(1)，最坏 O(n)（哈希冲突）；扩容 O(n)（重建）",
+      "只有 O(1)",
+      "只有 O(n)",
+      "只有 O(log n)"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "algo-04",
+    "topic": "algorithm",
+    "difficulty": "medium",
+    "question": "常见的 Top K 问题解法？",
+    "type": "choice",
+    "tags": [
+      "算法",
+      "Top K"
+    ],
+    "explanation": "解法：1) 快排分区（Partition，找到第 k 大元素），O(n) 平均；2) 小顶堆 O(n log k)，适合数据量大内存小；3) 计数排序（数据范围已知且小）O(n)。",
+    "choices": [
+      "快排分区（O(n)）、堆（小顶堆，O(n log k)）、计数排序（有限范围）",
+      "只有快排 O(n²)",
+      "只有堆 O(n)",
+      "只有计数排序"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "algo-05",
+    "topic": "algorithm",
+    "difficulty": "easy",
+    "question": "反转链表的时间复杂度？",
+    "type": "choice",
+    "tags": [
+      "算法",
+      "链表"
+    ],
+    "explanation": "迭代法：prev/curr/next 三指针，遍历一次 O(n)，O(1) 空间。递归法：O(n) 时间，O(n) 栈空间（递归深度）。",
+    "choices": [
+      "O(n)；迭代（三指针）或递归（O(n) 栈空间）",
+      "O(1)",
+      "O(n²)",
+      "O(log n)"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "algo-06",
+    "topic": "algorithm",
+    "difficulty": "medium",
+    "question": "二叉树的遍历方式？层序遍历如何实现？",
+    "type": "choice",
+    "tags": [
+      "算法",
+      "二叉树",
+      "BFS"
+    ],
+    "explanation": "前序（根左右）、中序（左根右）、后序（左右根）可用递归或迭代（辅助栈）。层序：Queue + BFS，每层 size 次循环出队（for i in range(queue.size)），记录每层节点。",
+    "choices": [
+      "前序/中序/后序（递归或迭代）；层序遍历：Queue + BFS（每层入队出队）",
+      "只有前序",
+      "只有递归",
+      "层序只能用递归"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "algo-07",
+    "topic": "algorithm",
+    "difficulty": "medium",
+    "question": "动态规划（DP）的核心思想？如何判断可用 DP？",
+    "type": "choice",
+    "tags": [
+      "算法",
+      "动态规划"
+    ],
+    "explanation": "DP 核心：最优子结构（问题最优解包含子问题最优解）+ 重叠子问题（子问题重复计算）。判断：1) 能否拆成子问题；2) 子问题是否重叠；3) 是否有最优子结构。典型：背包、LCS、LIS、最长回文子串。",
+    "choices": [
+      "最优子结构 + 重叠子问题；可通过状态转移方程解决（如背包、最长公共子序列、爬楼梯）",
+      "只有递归即可",
+      "只有分治",
+      "没有判断方法"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "algo-08",
+    "topic": "algorithm",
+    "difficulty": "medium",
+    "question": "图的遍历方式？DFS 和 BFS 的区别？",
+    "type": "choice",
+    "tags": [
+      "算法",
+      "图遍历"
+    ],
+    "explanation": "DFS：栈（递归/迭代），沿着一条路走到底再回溯，记录路径方便。BFS：队列，逐层扩展，适合找无权图最短路径。时间/空间复杂度都是 O(V+E)。",
+    "choices": [
+      "DFS（栈/递归，深搜，记录路径）；BFS（队列，广搜，找最短路径）",
+      "两者相同",
+      "只有 DFS",
+      "只有 BFS"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-01",
+    "topic": "collection",
+    "difficulty": "easy",
+    "question": "ArrayList 和 LinkedList 的核心区别？",
+    "type": "choice",
+    "tags": [
+      "集合",
+      "ArrayList",
+      "LinkedList"
+    ],
+    "explanation": "ArrayList：连续内存，支持随机访问；尾部增删 O(1)，中间增删 O(n)。LinkedList：双向链表，增删 O(1)，不支持随机访问 O(n)。",
+    "choices": [
+      "ArrayList 基于数组（随机访问 O(1)，尾部增删快，中间增删慢）；LinkedList 基于双向链表（顺序访问，增删 O(1)）",
+      "ArrayList 基于链表，LinkedList 基于数组",
+      "两者性能完全相同",
+      "ArrayList 线程安全，LinkedList 线程不安全"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-02",
+    "topic": "collection",
+    "difficulty": "medium",
+    "question": "HashMap 的底层数据结构？Java 8 做了哪些优化？",
+    "type": "choice",
+    "tags": [
+      "HashMap",
+      "数据结构"
+    ],
+    "explanation": "HashMap = 数组 + 链表。Java 8 优化：链表转红黑树（阈值 8，数组大小 >= 64）；树退链表（阈值 6）；首次插入使用尾插法（避免并发问题）。",
+    "choices": [
+      "数组+链表；Java 8 链表长度>8且数组>=64时转为红黑树",
+      "数组+树；Java 8 改为数组+链表",
+      "仅链表；Java 8 改为数组+树",
+      "仅数组"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-03",
+    "topic": "collection",
+    "difficulty": "medium",
+    "question": "HashMap 的扩容机制？初始容量和负载因子是多少？",
+    "type": "choice",
+    "tags": [
+      "HashMap",
+      "扩容"
+    ],
+    "explanation": "初始容量 16（必须是 2 的幂），负载因子 0.75。达到 16×0.75=12 时扩容为 32。扩容时重新哈希（Java 7 全量重哈希，Java 8 利用高位位判断）。",
+    "choices": [
+      "默认初始容量 16，负载因子 0.75；达到 threshold=capacity*loadFactor 时扩容 2 倍",
+      "默认容量 10，负载因子 0.5；扩容 1.5 倍",
+      "默认容量 16，负载因子 0.75；扩容 1.5 倍",
+      "默认容量 32，负载因子 0.75；扩容 2 倍"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-04",
+    "topic": "collection",
+    "difficulty": "medium",
+    "question": "ConcurrentHashMap 在 Java 7 和 Java 8 的实现区别？",
+    "type": "choice",
+    "tags": [
+      "ConcurrentHashMap",
+      "线程安全"
+    ],
+    "explanation": "Java 7：Segment[] 数组 + HashEntry[]，16 个 Segment 实现 16 路并发。Java 8：Node[] 数组 + CAS 初始化 + synchronized 锁桶头节点（粒度更小，并发度更高）。",
+    "choices": [
+      "Java 7: Segment 分段锁；Java 8: CAS+synchronized 锁桶头节点",
+      "Java 7: synchronized 锁整个 Map；Java 8: 分段锁",
+      "Java 7 和 8 都是分段锁",
+      "Java 7 和 8 都是 CAS"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-05",
+    "topic": "collection",
+    "difficulty": "easy",
+    "question": "HashSet 和 HashMap 的关系？",
+    "type": "choice",
+    "tags": [
+      "HashSet",
+      "HashMap"
+    ],
+    "explanation": "HashSet = HashMap 的封装。add(e) 实质是 map.put(e, PRESENT)。因此 HashSet 不允许重复元素（依赖 HashMap key 的唯一性）。",
+    "choices": [
+      "HashSet 底层就是 HashMap，存入元素作为 key，固定 Object dummy 作为 value",
+      "HashSet 底层是数组",
+      "HashSet 和 HashMap 没有关系",
+      "HashSet 底层是 Hashtable"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-06",
+    "topic": "collection",
+    "difficulty": "medium",
+    "question": "ArrayList 扩容过程？",
+    "type": "choice",
+    "tags": [
+      "ArrayList",
+      "扩容"
+    ],
+    "explanation": "ArrayList 初始容量 10（懒加载，首次 add 才创建数组）。扩容：newCapacity = oldCapacity + oldCapacity/2（1.5 倍），然后用 System.arraycopy 拷贝。",
+    "choices": [
+      "初始 10，满时扩容 1.5 倍（old + old/2），System.arraycopy 拷贝到新数组",
+      "初始 10，满时扩容 2 倍",
+      "初始 16，满时扩容 1.5 倍",
+      "初始 0，首次 add 时扩容 10，之后每次扩容 2 倍"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-07",
+    "topic": "collection",
+    "difficulty": "medium",
+    "question": "Hashtable 和 HashMap 的区别？",
+    "type": "choice",
+    "tags": [
+      "Hashtable",
+      "HashMap",
+      "线程安全"
+    ],
+    "explanation": "Hashtable：全方法 synchronized，key/value 都不能为 null（否则 NPE）；HashMap：非线程安全，key/value 可为 null（null 放桶 0）。",
+    "choices": [
+      "Hashtable 线程安全（synchronized）、key/value 不可为 null；HashMap 线程不安全、key/value 可为 null",
+      "HashMap 线程安全、Hashtable 线程不安全",
+      "两者都可接受 null key",
+      "两者都线程安全"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-08",
+    "topic": "collection",
+    "difficulty": "medium",
+    "question": "HashMap 如何自定义 key 对象？hashCode 和 equals 的约定？",
+    "type": "choice",
+    "tags": [
+      "hashCode",
+      "equals",
+      "自定义对象"
+    ],
+    "explanation": "必须同时重写 hashCode 和 equals。约定：1) equals 相等 → hashCode 必须相等；2) hashCode 相等 → equals 不一定相等（哈希冲突）；3) 多次调用 hashCode 返回相同值。",
+    "choices": [
+      "重写 hashCode 和 equals；约定：hashCode 相等时 equals 不一定相等，equals 相等时 hashCode 必须相等",
+      "只需重写 equals",
+      "只需重写 hashCode",
+      "不需要重写，Object 默认实现即可"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-09",
+    "topic": "collection",
+    "difficulty": "medium",
+    "question": "TreeMap 的底层结构和排序方式？",
+    "type": "choice",
+    "tags": [
+      "TreeMap",
+      "排序"
+    ],
+    "explanation": "TreeMap = 红黑树。排序：无参构造用 Comparable（key 的自然排序），有参构造用 Comparator。支持 ceiling/floor/headMap/subMap 等导航方法。",
+    "choices": [
+      "红黑树；按 key 自然排序或 Comparator 定制排序；支持 NavigableMap 方法",
+      "HashMap + 链表排序",
+      "数组排序",
+      "红黑树但无序"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-10",
+    "topic": "collection",
+    "difficulty": "easy",
+    "question": "Iterator 和 ListIterator 的区别？",
+    "type": "choice",
+    "tags": [
+      "Iterator",
+      "遍历"
+    ],
+    "explanation": "Iterator：hasNext/next/hasPrevious/previous（仅 hasNext/next/remove）。ListIterator：可前后遍历、add/nextIndex/previousIndex/set。",
+    "choices": [
+      "Iterator 单向遍历；ListIterator 双向遍历，可增删改元素",
+      "两者功能完全相同",
+      "ListIterator 只能向前遍历",
+      "Iterator 可增删改元素"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-11",
+    "topic": "collection",
+    "difficulty": "medium",
+    "question": "fail-fast 和 fail-safe 的区别？",
+    "type": "choice",
+    "tags": [
+      "迭代器",
+      "fail-fast",
+      "fail-safe"
+    ],
+    "explanation": "fail-fast：普通集合（HashMap/ArrayList），迭代器检测 modCount 变化即抛异常。fail-safe：CopyOnWriteArrayList/ConcurrentHashMap，基于快照/副本迭代。",
+    "choices": [
+      "fail-fast：迭代期间检测到结构修改抛 ConcurrentModificationException；fail-safe：基于副本，不会抛异常",
+      "fail-fast 安全，fail-safe 不安全",
+      "两者都抛异常",
+      "两者都不抛异常"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-12",
+    "topic": "collection",
+    "difficulty": "medium",
+    "question": "ArrayDeque 和 LinkedList 作为队列的区别？",
+    "type": "choice",
+    "tags": [
+      "ArrayDeque",
+      "队列"
+    ],
+    "explanation": "ArrayDeque：无界环形数组，无节点对象开销，性能优于 LinkedList。不推荐用于线程安全场景（用 ArrayBlockingQueue）。",
+    "choices": [
+      "ArrayDeque 基于环形数组（无容量限制，性能更好）；LinkedList 基于链表（有节点对象开销）",
+      "两者性能一样",
+      "ArrayDeque 有容量上限",
+      "LinkedList 更快"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-13",
+    "topic": "collection",
+    "difficulty": "medium",
+    "question": "TreeSet 和 TreeMap 的关系？",
+    "type": "choice",
+    "tags": [
+      "TreeSet",
+      "TreeMap"
+    ],
+    "explanation": "TreeSet = TreeMap 的封装。add(e) 实质 map.put(e, PRESENT)。因此元素按自然排序或 Comparator 排序，不允许重复。",
+    "choices": [
+      "TreeSet 底层就是 TreeMap，存入元素作为 key",
+      "TreeSet 底层是数组",
+      "TreeSet 和 TreeMap 无关",
+      "TreeSet 底层是 HashMap"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-14",
+    "topic": "collection",
+    "difficulty": "hard",
+    "question": "LinkedHashMap 的访问顺序（accessOrder）是什么？",
+    "type": "choice",
+    "tags": [
+      "LinkedHashMap",
+      "LRU"
+    ],
+    "explanation": "LinkedHashMap 继承 HashMap，内部用双向链表维护顺序。accessOrder=false（默认）按插入顺序；accessOrder=true 按访问顺序（可用于实现 LRU 缓存）。",
+    "choices": [
+      "accessOrder=true 按访问顺序排序（LRU 缓存基础）；false 按插入顺序",
+      "只有插入顺序",
+      "只有访问顺序",
+      "没有排序"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "collection-15",
+    "topic": "collection",
+    "difficulty": "medium",
+    "question": "Vector 和 ArrayList 的区别？",
+    "type": "choice",
+    "tags": [
+      "Vector",
+      "ArrayList"
+    ],
+    "explanation": "Vector：全方法 synchronized（线程安全），扩容 2 倍，已废弃（用 CopyOnWriteArrayList 或 Collections.synchronizedList）。ArrayList：非线程安全，扩容 1.5 倍。",
+    "choices": [
+      "Vector 线程安全（方法同步），ArrayList 线程不安全；Vector 扩容 2 倍，ArrayList 1.5 倍",
+      "两者完全相同",
+      "ArrayList 线程安全",
+      "Vector 更快"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-01",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "Java 线程状态有哪些？",
+    "type": "choice",
+    "tags": [
+      "线程",
+      "状态"
+    ],
+    "explanation": "Thread.State 枚举：NEW（新建）、RUNNABLE（运行/等待 CPU）、BLOCKED（等待 synchronized 锁）、WAITING（Object.wait/Thread.join/LockSupport.park）、TIMED_WAITING（sleep/wait/join 带超时）、TERMINATED（结束）。",
+    "choices": [
+      "NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED",
+      "START, RUNNING, STOP, EXIT",
+      "READY, RUNNING, WAITING, BLOCKED, DEAD",
+      "INIT, ACTIVE, SUSPENDED, RESUMED, DEAD"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-02",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "synchronized 和 ReentrantLock 的区别？",
+    "type": "choice",
+    "tags": [
+      "synchronized",
+      "ReentrantLock",
+      "锁"
+    ],
+    "explanation": "synchronized：JVM 层面，自动加锁/释放，不可中断，非公平。ReentrantLock：API 层面，必须 try-finally 释放，支持公平/非公平、tryLock 超时、Condition 多路等待、可中断。",
+    "choices": [
+      "synchronized 是 JVM 关键字，自动释放；ReentrantLock 是 API，需手动 lock/unlock；后者支持公平锁、条件变量、tryLock",
+      "两者完全相同",
+      "ReentrantLock 不能中断等待线程",
+      "synchronized 可以设置超时时间"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-03",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "volatile 关键字保证什么？不保证什么？",
+    "type": "choice",
+    "tags": [
+      "volatile",
+      "线程安全"
+    ],
+    "explanation": "volatile：1) 可见性（写后其他线程立即可见）；2) 有序性（禁止指令重排）。不保证原子性（如 i++）。",
+    "choices": [
+      "保证可见性和有序性；不保证原子性",
+      "保证原子性、可见性、有序性",
+      "保证可见性但不保证有序性",
+      "保证原子性但不保证可见性"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-04",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "Java 内存模型（JMM）中 happens-before 规则有哪些？",
+    "type": "choice",
+    "tags": [
+      "JMM",
+      "happens-before"
+    ],
+    "explanation": "happens-before 规则：1) 程序顺序：单线程内前面的操作 happens-before 后面的；2) 锁：unlock happens-before 后续 lock；3) volatile：写 happens-before 读；4) 线程 start/join；5) 传递性。",
+    "choices": [
+      "程序顺序规则、锁规则、volatile 规则、线程 start/join、传递性",
+      "只有程序顺序规则",
+      "只有 volatile 规则",
+      "没有规则"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-05",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "生产者-消费者问题的经典实现方式？",
+    "type": "choice",
+    "tags": [
+      "生产者消费者",
+      "阻塞队列"
+    ],
+    "explanation": "三种经典方式：1) Object.wait()/notify() + synchronized；2) BlockingQueue（ArrayBlockingQueue、LinkedBlockingQueue）；3) ReentrantLock + Condition（更灵活的多路通知）。",
+    "choices": [
+      "wait/notify、BlockingQueue、Condition",
+      "仅用 synchronized",
+      "仅用 sleep",
+      "仅用 Thread"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-06",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "ThreadLocal 的原理？适用场景？",
+    "type": "choice",
+    "tags": [
+      "ThreadLocal",
+      "线程隔离"
+    ],
+    "explanation": "ThreadLocal：每个线程有自己的变量副本，通过 ThreadLocalMap 存储。适用：数据库连接、SimpleDateFormat、用户会话。注意：线程池中使用后必须 remove() 防止内存泄漏。",
+    "choices": [
+      "每个线程持有独立副本（ThreadLocalMap）；适用于连接池、Session 管理、日期格式化等线程隔离数据",
+      "共享全局变量",
+      "线程间通信机制",
+      "线程优先级控制"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-07",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "AQS（AbstractQueuedSynchronizer）的核心原理？",
+    "type": "choice",
+    "tags": [
+      "AQS",
+      "JUC"
+    ],
+    "explanation": "AQS 是 JUC 核心：内部有 CLH 变体双向队列 + volatile int state。acquire() 尝试 setState，失败则入队等待；release() 修改 state 并唤醒后继节点。ReentrantLock、Semaphore、CountDownLatch 都基于 AQS。",
+    "choices": [
+      "CLH 双向队列 + int state；acquire 入队等待，release 唤醒后继节点",
+      "基于 HashMap 的队列",
+      "基于数组的栈",
+      "基于链表的双向循环队列"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-08",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "CountDownLatch 和 CyclicBarrier 的区别？",
+    "type": "choice",
+    "tags": [
+      "CountDownLatch",
+      "CyclicBarrier"
+    ],
+    "explanation": "CountDownLatch：一个或多个线程等待 N 个事件完成（如等待子任务完成），countDown 递减到 0 后放行。CyclicBarrier：N 个线程互相等待到齐后一起执行，可重复使用。",
+    "choices": [
+      "CountDownLatch 一次性倒计时（不可重置）；CyclicBarrier 可重复使用，等待 N 个线程到齐后同时执行",
+      "两者完全相同",
+      "CountDownLatch 可重复使用",
+      "CyclicBarrier 不可重置"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-09",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "死锁产生的四个必要条件？如何避免？",
+    "type": "choice",
+    "tags": [
+      "死锁",
+      "并发"
+    ],
+    "explanation": "死锁四条件：1) 互斥；2) 持有且等待；3) 不可剥夺；4) 循环等待。避免策略：破坏任一条件——如按固定顺序加锁（破坏循环等待）、统一申请所有资源（破坏持有且等待）、使用 tryLock 超时（破坏不可剥夺）。",
+    "choices": [
+      "互斥、持有且等待、不可剥夺、循环等待；破坏任一条件即可避免",
+      "只需两个条件",
+      "三个条件",
+      "不需要任何条件"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-10",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "Java 线程池的核心参数？",
+    "type": "choice",
+    "tags": [
+      "线程池",
+      "ThreadPoolExecutor"
+    ],
+    "explanation": "ThreadPoolExecutor 七大参数：1) corePoolSize 核心线程数；2) maximumPoolSize 最大线程数；3) keepAliveTime 空闲线程存活时间；4) unit 时间单位；5) workQueue 工作队列；6) handler 拒绝策略；7) threadFactory 线程工厂。",
+    "choices": [
+      "corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, handler, threadFactory",
+      "只有 corePoolSize 和 maximumPoolSize",
+      "只有 workQueue",
+      "只有 handler"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-11",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "CAS 是什么？ABA 问题如何解决？",
+    "type": "choice",
+    "tags": [
+      "CAS",
+      "ABA",
+      "乐观锁"
+    ],
+    "explanation": "CAS：比较并交换，无锁乐观锁。ABA 问题：值从 A→B→A，CAS 认为没变化。解决：AtomicStampedReference（带版本号的 CAS）或 AtomicMarkableReference。",
+    "choices": [
+      "Compare And Swap 乐观锁；ABA 问题用 AtomicStampedReference（版本号）解决",
+      "CAS 是悲观锁；用 synchronized 解决",
+      "CAS 是悲观锁；ABA 无法解决",
+      "CAS 是乐观锁；用 wait/notify 解决"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-12",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "Executors 创建的四种线程池分别是什么？各有什么风险？",
+    "type": "choice",
+    "tags": [
+      "线程池",
+      "Executors"
+    ],
+    "explanation": "四种：Fixed（队列无界可能 OOM）、Single（同上）、Cached（线程无限创建可能 OOM/CPU 满载）、Scheduled（同上）。生产环境建议直接 new ThreadPoolExecutor 显式指定参数。",
+    "choices": [
+      "newFixedThreadPool（固定大小）、newSingleThreadExecutor（单线程）、newCachedThreadPool（无限缓存）、newScheduledThreadPool（定时）；风险：OOM、CPU 满载",
+      "只有 FixedThreadPool",
+      "只有 SingleThreadExecutor",
+      "没有风险"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-13",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "ReentrantLock 的公平锁和非公平锁的区别？",
+    "type": "choice",
+    "tags": [
+      "ReentrantLock",
+      "公平锁"
+    ],
+    "explanation": "公平锁：等待队列中等待时间最长的线程先获取锁（FIFO，避免饥饿但吞吐量低）。非公平锁：允许新来的线程插队（吞吐量高，但可能造成饥饿）。默认非公平。",
+    "choices": [
+      "公平锁按等待时间排队（FIFO），非公平锁允许插队（性能更好，吞吐量更高）",
+      "两者完全相同",
+      "公平锁性能更好",
+      "非公平锁绝对公平"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-14",
+    "topic": "concurrency",
+    "difficulty": "medium",
+    "question": "ReadWriteLock 的原理？适用场景？",
+    "type": "choice",
+    "tags": [
+      "ReadWriteLock",
+      "读写锁"
+    ],
+    "explanation": "ReadWriteLock：读锁共享（多个线程同时读），写锁独占（只有一个线程写）。适用：读多写少场景（缓存、配置中心）。注意：写饥饿问题。",
+    "choices": [
+      "读写分离锁（读共享、写独占），提高读多写少场景的并发度",
+      "只有读锁",
+      "只有写锁",
+      "读写都独占"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "concurrency-15",
+    "topic": "concurrency",
+    "difficulty": "hard",
+    "question": "StampedLock 是什么？与 ReadWriteLock 的区别？",
+    "type": "choice",
+    "tags": [
+      "StampedLock",
+      "锁"
+    ],
+    "explanation": "StampedLock（Java 8）：三种模式——写锁（排他）、悲观读锁（共享）、乐观读锁（无锁，通过 validate 校验）。性能优于 ReadWriteLock，但不支持重入、不支持 Condition。",
+    "choices": [
+      "乐观读锁（Optimistic Reading）+ 悲观读锁 + 写锁；性能优于 ReadWriteLock，但不支持重入",
+      "只有悲观锁",
+      "只有读锁",
+      "与 ReadWriteLock 完全相同"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "core-01",
+    "topic": "core",
+    "difficulty": "easy",
+    "question": "Java 中 final 关键字修饰变量、方法、类分别有什么作用？",
+    "type": "choice",
+    "tags": [
+      "基础语法",
+      "final"
+    ],
+    "explanation": "final 变量不可变（基本类型值不变、引用地址不变）；final 方法不可被子类重写；final 类不可被继承（如 String）。",
+    "choices": [
+      "变量不可变且不可重新赋值、方法不可重写、类不可继承",
+      "变量不可变但可重新赋值、方法不可重写、类不可继承",
+      "变量可变、方法不可重载、类不可实例化",
+      "变量不可变、方法不可重载、类不可继承"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "core-02",
+    "topic": "core",
+    "difficulty": "easy",
+    "question": "== 和 equals() 的区别是什么？",
+    "type": "choice",
+    "tags": [
+      "基础语法",
+      "equals"
+    ],
+    "explanation": "== 对于基本类型比较值，对于引用类型比较内存地址；equals() 默认比较引用（Object 实现），但 String、Integer 等重写后比较内容。",
+    "choices": [
+      "== 比较引用，equals 比较内容；但 String 重写后 equals 比较内容",
+      "== 比较内容，equals 比较引用",
+      "两者都只比较引用",
+      "两者都只比较内容"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "core-03",
+    "topic": "core",
+    "difficulty": "medium",
+    "question": "String、StringBuffer、StringBuilder 的区别？",
+    "type": "choice",
+    "tags": [
+      "String",
+      "线程安全"
+    ],
+    "explanation": "String 不可变（每次修改创建新对象）；StringBuffer 可变且方法同步（线程安全）；StringBuilder 可变但方法不同步（性能更高，单线程用）。",
+    "choices": [
+      "String 不可变、StringBuffer 可变且线程安全、StringBuilder 可变但线程不安全",
+      "String 可变、StringBuffer 不可变、StringBuilder 可变",
+      "三者都不可变",
+      "String 不可变、StringBuffer 线程不安全、StringBuilder 线程安全"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "core-04",
+    "topic": "core",
+    "difficulty": "easy",
+    "question": "Java 8 中接口可以有哪些新特性？",
+    "type": "choice",
+    "tags": [
+      "Java 8",
+      "接口"
+    ],
+    "explanation": "Java 8 引入：default 默认方法（提供默认实现）、static 静态方法（工具方法）、private 私有方法（代码复用）。",
+    "choices": [
+      "默认方法、静态方法、私有方法",
+      "只可以有抽象方法",
+      "只可以有静态常量",
+      "可以有构造方法"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "core-05",
+    "topic": "core",
+    "difficulty": "medium",
+    "question": "Java 异常体系结构：Error 和 Exception 的区别？",
+    "type": "choice",
+    "tags": [
+      "异常",
+      "Error",
+      "Exception"
+    ],
+    "explanation": "Error（如 OutOfMemoryError）是 JVM 层面的严重问题，程序不应捕获；Exception 是程序逻辑异常，分为 checked（必须处理）和 unchecked（RuntimeException）。",
+    "choices": [
+      "Error 是系统级错误、Exception 是程序可捕获的异常；Exception 分 checked 和 unchecked",
+      "Error 可捕获、Exception 不可捕获",
+      "两者都可捕获",
+      "Error 继承 Exception"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "core-06",
+    "topic": "core",
+    "difficulty": "medium",
+    "question": "checked Exception 和 unchecked Exception 分别有哪些代表？",
+    "type": "choice",
+    "tags": [
+      "异常",
+      "checked",
+      "unchecked"
+    ],
+    "explanation": "checked（编译时检查，必须 catch/throws）：IOException, SQLException, ClassNotFoundException；unchecked（运行时，可选处理）：NullPointerException, ClassCastException, IllegalArgumentException。",
+    "choices": [
+      "checked: IOException, SQLException；unchecked: NullPointerException, ClassCastException",
+      "checked: NullPointerException；unchecked: IOException",
+      "所有异常都是 checked",
+      "所有异常都是 unchecked"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "core-07",
+    "topic": "core",
+    "difficulty": "easy",
+    "question": "Java 中抽象类和接口的核心区别？",
+    "type": "choice",
+    "tags": [
+      "抽象类",
+      "接口",
+      "OOP"
+    ],
+    "explanation": "抽象类：可以有具体方法、字段、构造器、非 public 方法，单继承；接口：Java 8 前只有抽象方法，8+ 有 default/static/private，可以有静态常量，多实现。",
+    "choices": [
+      "抽象类可有具体方法/字段/构造器，接口只能有抽象方法（Java 8+ 可有 default/static）；类单继承接口多实现",
+      "接口可以有构造方法、抽象类不可以",
+      "抽象类只能有抽象方法",
+      "接口可以有实例变量"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "core-08",
+    "topic": "core",
+    "difficulty": "medium",
+    "question": "Java 泛型中的 Type Erasure 是什么？为什么会有类型擦除？",
+    "type": "choice",
+    "tags": [
+      "泛型",
+      "Type Erasure"
+    ],
+    "explanation": "Java 泛型是编译期特性，编译器擦除类型参数为 Object（无界）或边界类型，插入转型代码。原因：保证与旧版 Java 字节码兼容。",
+    "choices": [
+      "编译器把泛型类型信息擦除为 Object/边界类型，保证向后兼容旧 JVM；运行时无泛型信息",
+      "泛型在运行时保留完整类型信息",
+      "Type Erasure 是运行时错误",
+      "为了性能优化而引入的类型擦除"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "core-09",
+    "topic": "core",
+    "difficulty": "medium",
+    "question": "Java 反射是什么？优缺点？",
+    "type": "choice",
+    "tags": [
+      "反射",
+      "动态"
+    ],
+    "explanation": "反射（java.lang.reflect）允许运行时获取 Class/Method/Field 并调用。优点：框架/动态代理/注解处理；缺点：性能开销（缓存可缓解）、安全检查、可读性差。",
+    "choices": [
+      "运行时动态获取类信息/调用方法；优点灵活、缺点性能差、破坏封装、增加维护成本",
+      "编译时获取类信息、性能好",
+      "只能获取 public 方法",
+      "反射会破坏类型安全但性能最优"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "core-10",
+    "topic": "core",
+    "difficulty": "easy",
+    "question": "Java 中基本数据类型有哪些？各自占用字节数？",
+    "type": "choice",
+    "tags": [
+      "基础语法",
+      "数据类型"
+    ],
+    "explanation": "byte=1, short=2, char=2, int/float=4, long/double=8。boolean 在 JVM 规范中未明确，但通常按 byte 处理。",
+    "choices": [
+      "byte(1), short(2), int(4), long(8), float(4), double(8), char(2), boolean(1)",
+      "byte(2), short(1), int(4), long(8), float(8), double(4), char(2), boolean(1)",
+      "byte(1), short(2), int(4), long(8), float(8), double(4), char(1), boolean(1)",
+      "所有都是 4 字节"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "core-11",
+    "topic": "core",
+    "difficulty": "medium",
+    "question": "Java 自动拆箱/装箱是什么？底层如何实现？",
+    "type": "choice",
+    "tags": [
+      "自动装箱",
+      "包装类"
+    ],
+    "explanation": "装箱：基本类型 → 包装类（Integer.valueOf），拆箱：包装类 → 基本类型（Integer.intValue）。编译器自动插入，但注意缓存范围（IntegerCache: -128~127）。",
+    "choices": [
+      "编译器自动在基本类型与包装类间转换；底层调用包装类的 valueOf/xxxValue 方法",
+      "手动必须转换；调用 new Integer()",
+      "运行时自动转换",
+      "只能单向转换"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "core-12",
+    "topic": "core",
+    "difficulty": "easy",
+    "question": "Java 中 public、protected、default、private 的访问权限范围？",
+    "type": "choice",
+    "tags": [
+      "访问控制",
+      "权限"
+    ],
+    "explanation": "public：任何地方；protected：同包 + 子类；default（不写）：同包；private：仅当前类（含内部类）。接口方法默认 public。",
+    "choices": [
+      "public(所有)、protected(包+子类)、default(同包)、private(同类)",
+      "public(同类)、protected(所有)、default(同包)、private(子类)",
+      "public(子类)、protected(所有)、default(同包)、private(同类)",
+      "public(所有)、protected(同类)、default(所有)、private(子类)"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "core-13",
+    "topic": "core",
+    "difficulty": "medium",
+    "question": "Java 中 == 和 equals 的区别？",
+    "type": "choice",
+    "tags": [
+      "基础语法",
+      "equals"
+    ],
+    "explanation": "基本类型 == 比较值；引用类型 == 比较内存地址。equals() 默认比较引用（Object 实现），但 String、Integer 重写后比较内容。",
+    "choices": [
+      "== 比较引用地址，equals 比较内容；但 String 重写了 equals",
+      "== 和 equals 都只比较引用",
+      "== 比较内容，equals 比较引用",
+      "两者完全相同"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "core-14",
+    "topic": "core",
+    "difficulty": "medium",
+    "question": "Java 中 String 为什么不可变？",
+    "type": "choice",
+    "tags": [
+      "String",
+      "不可变"
+    ],
+    "explanation": "String 不可变的三大原因：1) 线程安全（常量共享无需同步）；2) 缓存 hashCode（字符串常量池）；3) 安全（如网络密码不会被篡改）。",
+    "choices": [
+      "安全（线程安全/缓存 hashcode/字符串常量池）",
+      "性能更好",
+      "为了简化设计",
+      "为了支持多线程"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-01",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "设计模式分为哪三大类？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "分类"
+    ],
+    "explanation": "23 种 GoF 设计模式分三类：创建型（单例/工厂/建造者/原型，控制对象创建）、结构型（适配器/装饰器/代理/组合/外观/桥接/享元，组合类/对象）、行为型（策略/观察者/责任链/模板方法/迭代器/命令/备忘录/状态/访问者/中介者/解释器，对象间通信）。",
+    "choices": [
+      "创建型、结构型、行为型",
+      "只有创建型",
+      "只有结构型",
+      "只有行为型"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-02",
+    "topic": "design-patterns",
+    "difficulty": "easy",
+    "question": "单例模式的 8 种写法，推荐哪种？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "单例"
+    ],
+    "explanation": "推荐：1) 枚举（防止反射/序列化破坏，最安全）；2) 静态内部类（延迟加载，线程安全，无同步开销）。DCL 需 volatile 防止指令重排。饿汉非延迟加载。",
+    "choices": [
+      "饿汉、懒汉（同步）、双重检查锁（DCL）、静态内部类、枚举、静态代码块；推荐枚举或静态内部类",
+      "只有饿汉",
+      "只有懒汉",
+      "没有推荐"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-03",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "工厂方法和抽象工厂的区别？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "工厂"
+    ],
+    "explanation": "工厂方法：定义工厂接口，每个产品对应一个具体工厂（如 LoggerFactory + FileLoggerFactory/ConsoleLoggerFactory）。抽象工厂：定义工厂接口，每个工厂族对应一个具体工厂（如 GUIFactory + WindowsFactory/MacFactory 生产 Button+TextField）。",
+    "choices": [
+      "工厂方法：一个工厂对应一个产品；抽象工厂：一个工厂对应多个相关产品族",
+      "两者相同",
+      "抽象工厂只有一个产品",
+      "工厂方法有多个产品"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-04",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "策略模式的应用场景？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "策略模式"
+    ],
+    "explanation": "策略模式：定义算法族接口，每个算法封装成独立类，上下文持有策略接口引用，运行时切换策略。适用：支付方式选择、促销计算、排序算法、日志级别。",
+    "choices": [
+      "算法族（排序/支付/促销策略），可互换，避免多重条件分支（if-else）",
+      "只有排序算法",
+      "只有支付",
+      "没有应用场景"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-05",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "观察者模式（发布-订阅）的区别和适用场景？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "观察者"
+    ],
+    "explanation": "观察者：主题直接通知观察者（同步调用）。发布-订阅：通过消息代理（MQ/EventBus），发布者和订阅者完全解耦（异步）。Java 内置 Observer/Observable（已废弃）。",
+    "choices": [
+      "观察者（同步、直接引用，如 Java Observer）；发布-订阅（异步、消息队列解耦）；适用事件系统、日志、消息通知",
+      "两者完全相同",
+      "只有观察者",
+      "只有发布-订阅"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-06",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "代理模式（静态/动态）的区别？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "代理"
+    ],
+    "explanation": "静态代理：手动编写代理类（实现接口/继承），编译期确定。动态代理：运行期生成（JDK 动态代理基于接口 + InvocationHandler；CGLIB 基于子类 + MethodInterceptor）。Spring AOP 默认 JDK 动态代理，无接口时用 CGLIB。",
+    "choices": [
+      "静态：编译时生成代理类（JDK 动态代理基于接口、CGLIB 基于继承）",
+      "静态代理运行生成",
+      "只有静态代理",
+      "动态代理只能代理接口"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-07",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "装饰器模式和代理模式的区别？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "装饰器"
+    ],
+    "explanation": "装饰器：透明增强，不改变目标接口，可多层嵌套（如 BufferedInputStream 包装 FileInputStream）。代理：控制访问，可以改变行为（如事务代理、延迟加载）。",
+    "choices": [
+      "装饰器：增强功能（如 IO 流层层包装），不改变接口；代理：控制访问（权限/延迟），可改变行为",
+      "两者完全相同",
+      "装饰器控制访问",
+      "代理只增强功能"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-08",
+    "topic": "design-patterns",
+    "difficulty": "easy",
+    "question": "适配器模式和桥接模式的区别？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "适配器",
+      "桥接"
+    ],
+    "explanation": "适配器：将不兼容的接口转换为目标接口（如 USB-C 转 HDMI）。桥接：将抽象部分与实现部分解耦，独立变化（如形状抽象 + 颜色实现，可任意组合）。",
+    "choices": [
+      "适配器：接口不兼容时转换（已有系统集成）；桥接：抽象与实现分离（维度扩展）",
+      "两者相同",
+      "适配器分离维度",
+      "桥接转换接口"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-09",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "建造者模式（Builder）和工厂模式的区别？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "Builder"
+    ],
+    "explanation": "建造者：分步构建复杂对象，适合参数多、构建过程复杂（如 StringBuilder、Lombok @Builder）。工厂：创建对象，适合对象创建逻辑复杂或需要延迟选择具体类型。",
+    "choices": [
+      "Builder：分步构建复杂对象，参数多时使用；工厂：创建对象，参数少",
+      "两者相同",
+      "Builder 用于简单对象",
+      "工厂用于复杂对象"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-10",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "责任链模式（Chain of Responsibility）的实现？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "责任链"
+    ],
+    "explanation": "责任链：抽象 Handler + 具体 Handler 组成链表，请求沿链传递，每个节点决定处理或转发。适用：审批流程、Servlet Filter、Spring Interceptor、日志系统。",
+    "choices": [
+      "Handler 链，每个节点处理或传递；适用审批、过滤器链、日志级别",
+      "只能一个 Handler",
+      "必须所有 Handler 都处理",
+      "没有传递机制"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-11",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "模板方法模式是什么？适用场景？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "模板方法"
+    ],
+    "explanation": "模板方法：抽象类定义算法骨架（final 方法），具体步骤交给子类实现。适用：流程固定、细节变化的场景（如 JUnit TestCase）。",
+    "choices": [
+      "定义算法骨架（抽象类），子类实现具体步骤；适用流程固定、步骤可变（如 JUnit/Spring IOC）",
+      "每个步骤都固定",
+      "没有抽象类",
+      "没有适用场景"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-12",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "组合模式（Composite）的实现？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "组合模式"
+    ],
+    "explanation": "组合模式：Component（抽象组件）+ Leaf（叶子）+ Composite（组合）。客户端统一使用 Component 接口，无需区分叶子和组合。适用：文件系统、菜单树。",
+    "choices": [
+      "树形结构统一处理（Component 接口 + Leaf/Composite 子类），客户端无需区分叶子和组合",
+      "只有叶子节点",
+      "只有组合节点",
+      "两者必须区分"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-13",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "享元模式（Flyweight）的实现？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "享元模式"
+    ],
+    "explanation": "享元模式：将对象分为内部状态（共享，如字符）和外部状态（不共享，如字体/颜色）。通过工厂管理对象池。适用：字符串常量池、数据库连接池。",
+    "choices": [
+      "共享对象池（内部状态共享 + 外部状态区分），减少对象创建（如字符串常量池、数据库连接池）",
+      "所有对象都共享",
+      "没有外部状态",
+      "只用于不可变对象"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-14",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "外观模式（Facade）是什么？适用场景？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "外观模式"
+    ],
+    "explanation": "外观模式：提供一个统一的高级接口，封装底层复杂子系统。客户端无需了解子系统细节。适用：简化第三方库调用。",
+    "choices": [
+      "统一接口封装复杂子系统，客户端只需调用简单接口；适用简化第三方 SDK 调用",
+      "直接调用子系统",
+      "没有子系统的概念",
+      "外观模式就是代理模式"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "design-15",
+    "topic": "design-patterns",
+    "difficulty": "medium",
+    "question": "备忘录模式（Memento）的实现？",
+    "type": "choice",
+    "tags": [
+      "设计模式",
+      "备忘录模式"
+    ],
+    "explanation": "备忘录模式：Originator（创建/恢复快照）+ Memento（快照对象）+ Caretaker（管理快照）。适用：撤销/恢复（Ctrl+Z）、编辑器历史记录、游戏存档。",
+    "choices": [
+      "保存对象状态快照（Originator + Memento + Caretaker），支持撤销/恢复",
+      "没有状态保存",
+      "只有 Originator",
+      "只有 Caretaker"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "jvm-01",
+    "topic": "jvm",
+    "difficulty": "medium",
+    "question": "JVM 运行时数据区有哪些？",
+    "type": "choice",
+    "tags": [
+      "JVM",
+      "运行时数据区"
+    ],
+    "explanation": "JDK 8+：堆（线程共享，对象实例）、栈（线程私有，栈帧）、方法区（元空间，类信息/常量/静态变量）、程序计数器、本地方法栈。",
+    "choices": [
+      "堆、栈、方法区、程序计数器、本地方法栈",
+      "只有堆和栈",
+      "只有寄存器",
+      "堆、栈、缓存区"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "jvm-02",
+    "topic": "jvm",
+    "difficulty": "medium",
+    "question": "JVM 内存模型中的堆和栈的区别？",
+    "type": "choice",
+    "tags": [
+      "JVM",
+      "堆栈"
+    ],
+    "explanation": "堆：线程共享，GC 管理，存所有对象实例和数组。栈：线程私有，每个方法调用创建一个栈帧，存局部变量、操作数栈、动态链接、返回地址。",
+    "choices": [
+      "堆存对象（线程共享）、栈存局部变量/方法调用（线程私有）",
+      "两者都线程共享",
+      "两者都线程私有",
+      "堆存基本类型、栈存对象"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "jvm-03",
+    "topic": "jvm",
+    "difficulty": "hard",
+    "question": "Java 对象创建过程（从 new 到对象在堆中）？",
+    "type": "choice",
+    "tags": [
+      "对象创建",
+      "内存分配"
+    ],
+    "explanation": "1) 类加载检查（常量池定位符号引用）；2) 内存分配（指针碰撞/空闲列表，TLAB 优化）；3) 初始化零值；4) 设置对象头（Mark Word + 类型指针）；5) 执行 <init>()。",
+    "choices": [
+      "类加载检查→分配内存→初始化→设置对象头→执行 init 方法",
+      "直接分配内存",
+      "先执行 init 再分配内存",
+      "只分配内存"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "jvm-04",
+    "topic": "jvm",
+    "difficulty": "hard",
+    "question": "JVM 垃圾回收算法和垃圾收集器？",
+    "type": "choice",
+    "tags": [
+      "GC",
+      "垃圾回收"
+    ],
+    "explanation": "算法：标记-清除（慢，有碎片）、标记-复制（无碎片，浪费空间）、标记-整理（无碎片，慢）。收集器：Serial（单线程）、Parallel（吞吐量优先）、CMS（低延迟）、G1（区域化）、ZGC（极低延迟）。",
+    "choices": [
+      "标记-清除、标记-复制、标记-整理；Serial/CMS/G1/ZGC 收集器",
+      "只有标记-清除",
+      "只有标记-复制",
+      "没有垃圾回收"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "jvm-05",
+    "topic": "jvm",
+    "difficulty": "hard",
+    "question": "JVM 类加载器层次结构和双亲委派模型？",
+    "type": "choice",
+    "tags": [
+      "类加载器",
+      "双亲委派"
+    ],
+    "explanation": "三层：Bootstrap（%JAVA_HOME%/lib，C++实现）、Extension（ext 目录）、Application（classpath）。双亲委派：子加载器先委托父加载器，父加载器找不到才自己加载。好处：避免重复加载、保证核心类安全。",
+    "choices": [
+      "Bootstrap → Extension → Application → 自定义；双亲委派：先委托父加载器，父无法加载时才自己加载",
+      "只有 Application 类加载器",
+      "没有委派，各自独立加载",
+      "自定义优先"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "jvm-06",
+    "topic": "jvm",
+    "difficulty": "hard",
+    "question": "JVM 内存溢出（OOM）常见原因和排查手段？",
+    "type": "choice",
+    "tags": [
+      "OOM",
+      "排查"
+    ],
+    "explanation": "堆 OOM：大对象/内存泄漏。栈 OOM：递归太深/线程数太多（-Xss 调整）。方法区 OOM：动态代理过多。排查：jmap（堆 dump）、jstack（线程 dump）、jstat（GC 统计）、MAT（分析 dump）。",
+    "choices": [
+      "堆 OOM（大对象/泄漏）、栈 OOM（递归/线程太多）、方法区 OOM（动态代理）；排查：jmap/jstack/MAT",
+      "只有堆 OOM",
+      "只有栈 OOM",
+      "无法排查"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "jvm-07",
+    "topic": "jvm",
+    "difficulty": "medium",
+    "question": "JVM 内存溢出的常见原因和排查手段？",
+    "type": "choice",
+    "tags": [
+      "OOM",
+      "排查"
+    ],
+    "explanation": "堆溢出：对象太多且不可回收（内存泄漏）或创建超大对象（参数 -Xmx 太小）。栈溢出：递归调用太深或局部变量数组太大（-Xss 太小）。",
+    "choices": [
+      "堆溢出（创建对象过多）、栈溢出（递归深度过大）；排查用 jmap/jstack/MAT",
+      "只有堆溢出",
+      "只有栈溢出",
+      "无法排查"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "jvm-08",
+    "topic": "jvm",
+    "difficulty": "medium",
+    "question": "JVM 垃圾回收器有哪些？各适用场景？",
+    "type": "choice",
+    "tags": [
+      "GC",
+      "垃圾回收器"
+    ],
+    "explanation": "Serial：单线程，适合 Client 模式。Parallel：多线程，吞吐量优先。CMS：低延迟（已废弃， replaced by G1）。G1：大堆（4G+）， Region 化，可预测停顿。ZGC：超低延迟（<1ms），JDK 11+。",
+    "choices": [
+      "Serial（单线程）、Parallel（多线程吞吐量优先）、CMS（低延迟，已废弃）、G1（大堆）、ZGC（低延迟）",
+      "只有 Serial",
+      "只有 Parallel",
+      "没有垃圾回收器"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "jvm-09",
+    "topic": "jvm",
+    "difficulty": "medium",
+    "question": "JVM 类加载过程（加载、链接、初始化）？",
+    "type": "choice",
+    "tags": [
+      "JVM",
+      "类加载"
+    ],
+    "explanation": "加载：读取字节码，生成 Class 对象。链接：验证（文件格式/元数据/字节码/引用）、准备（给静态变量分配内存、赋零值）、解析（常量池符号引用→直接引用）。初始化：执行 <clinit>()，为静态变量赋值。",
+    "choices": [
+      "加载（加载字节码）、链接（验证+准备+解析）、初始化（执行 clinit）",
+      "只有加载",
+      "只有初始化",
+      "只有链接"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "jvm-10",
+    "topic": "jvm",
+    "difficulty": "hard",
+    "question": "JVM 垃圾回收器 G1 和 ZGC 的区别？",
+    "type": "choice",
+    "tags": [
+      "JVM",
+      "GC",
+      "G1",
+      "ZGC"
+    ],
+    "explanation": "G1：Region 化堆，并行标记 + 并发整理，可配置最大停顿时间。ZGC：Colored Pointer + Load Barrier，停顿时间 <1ms，不受堆大小影响，JDK 11+ 实验版。",
+    "choices": [
+      "G1（Region 化，可预测停顿）；ZGC（Colored Pointer，<1ms 停顿，JDK 11+）",
+      "两者完全相同",
+      "G1 比 ZGC 延迟更低",
+      "ZGC 比 G1 吞吐量高"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "jvm-11",
+    "topic": "jvm",
+    "difficulty": "medium",
+    "question": "Java 内存模型（JMM）是什么？解决了什么问题？",
+    "type": "choice",
+    "tags": [
+      "JVM",
+      "JMM"
+    ],
+    "explanation": "JMM：定义变量存储规则、工作内存/主内存交互、可见性/有序性保证（happens-before）。解决：可见性（volatile）、有序性（禁止指令重排）、原子性（synchronized/CAS）。",
+    "choices": [
+      "定义线程与主内存交互规则，解决并发可见性/有序性/原子性问题",
+      "解决内存泄漏",
+      "解决类加载问题",
+      "解决 GC 问题"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mq-01",
+    "topic": "mq",
+    "difficulty": "medium",
+    "question": "消息队列的核心作用是什么？",
+    "type": "choice",
+    "tags": [
+      "MQ",
+      "消息队列"
+    ],
+    "explanation": "消息队列（MQ）三大作用：异步解耦（生产者/消费者分离）、削峰填谷（流量缓冲，下游按能力消费）、异步通知（非实时业务）。",
+    "choices": [
+      "异步解耦、削峰填谷、异步通知",
+      "同步调用",
+      "数据库存储",
+      "负载均衡"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mq-02",
+    "topic": "mq",
+    "difficulty": "medium",
+    "question": "RabbitMQ 的交换机类型有哪些？",
+    "type": "choice",
+    "tags": [
+      "RabbitMQ",
+      "交换机"
+    ],
+    "explanation": "direct：根据 routing key 精确匹配。fanout：忽略 routing key，广播到所有绑定队列。topic：支持通配符（* 一个词，# 多个词）。headers：根据消息 header 匹配。",
+    "choices": [
+      "direct（精确匹配）、fanout（广播）、topic（模糊匹配）、headers（头匹配）",
+      "只有 direct",
+      "只有 fanout",
+      "只有 topic"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mq-03",
+    "topic": "mq",
+    "difficulty": "hard",
+    "question": "如何保证消息不丢失？RabbitMQ 和 Kafka 分别如何实现？",
+    "type": "choice",
+    "tags": [
+      "MQ",
+      "可靠性"
+    ],
+    "explanation": "RabbitMQ：持久化交换机/队列、消息标记 persistent、生产者 confirm（异步）、消费者手动 ack。Kafka：acks=all（全副本确认）、min.insync.replicas>1、消费者手动提交 offset（enable.auto.commit=false）。",
+    "choices": [
+      "RabbitMQ：持久化队列/消息+confirm 机制+手动 ack；Kafka：acks=all+min.insync.replicas+手动提交 offset",
+      "消息丢失不可避免",
+      "自动 ack 即可",
+      "不需要任何机制"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mq-04",
+    "topic": "mq",
+    "difficulty": "hard",
+    "question": "消息重复消费（幂等性）如何解决？",
+    "type": "choice",
+    "tags": [
+      "MQ",
+      "幂等性"
+    ],
+    "explanation": "唯一 ID 方案：1) 业务主键（订单号）；2) 分布式 ID；3) 消息 ID。处理前先查幂等表（已处理则跳过）或 Redis SETNX（原子操作，成功才处理）。",
+    "choices": [
+      "唯一 ID（业务主键/分布式 ID）+ 幂等表/Redis SETNX，保证同一消息只处理一次",
+      "消息队列自动去重",
+      "消费者自动去重",
+      "无法解决"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mq-05",
+    "topic": "mq",
+    "difficulty": "hard",
+    "question": "消息积压如何排查和处理？",
+    "type": "choice",
+    "tags": [
+      "MQ",
+      "积压"
+    ],
+    "explanation": "排查：监控队列深度、消费者消费速率、消费耗时。处理：1) 临时扩容消费者；2) 批量消费（减少 round-trip）；3) 紧急队列（跳过非核心逻辑）；4) 优化消费 SQL/业务逻辑。",
+    "choices": [
+      "查看队列长度/消费者状态；扩容消费者、批量消费、临时队列、优化消费逻辑",
+      "消息积压是正常现象无需处理",
+      "增加生产速度",
+      "丢弃消息"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mq-06",
+    "topic": "mq",
+    "difficulty": "medium",
+    "question": "RocketMQ 的事务消息是什么？",
+    "type": "choice",
+    "tags": [
+      "RocketMQ",
+      "事务消息"
+    ],
+    "explanation": "RocketMQ 事务消息流程：1) 发送 Half Message（对消费者不可见）；2) 执行本地事务；3) Commit/Rollback；4) 如果无回查，Broker 定时回查事务状态。保证本地事务与消息发送原子性。",
+    "choices": [
+      "半消息（Half Message）+ 提交/回滚 + 回查机制，保证本地事务与发送消息原子性",
+      "普通消息",
+      "延迟消息",
+      "定时消息"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mq-07",
+    "topic": "mq",
+    "difficulty": "medium",
+    "question": "Kafka 的 ISR 是什么？为什么需要 ISR？",
+    "type": "choice",
+    "tags": [
+      "Kafka",
+      "ISR"
+    ],
+    "explanation": "ISR = In-Sync Replicas，与 Leader 保持同步的副本集合（由 LEO/HighWatermark 判断）。acks=all 要求写入所有 ISR 成员才算成功，平衡可靠性与性能。",
+    "choices": [
+      "In-Sync Replicas（同步副本），确保消息写入成功；AR 中跟 Leader 同步的副本集合",
+      "所有副本",
+      "只有 Leader",
+      "只有 Follower"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mq-08",
+    "topic": "mq",
+    "difficulty": "medium",
+    "question": "Kafka 和 RabbitMQ 分别适用什么场景？",
+    "type": "choice",
+    "tags": [
+      "Kafka",
+      "RabbitMQ",
+      "选型"
+    ],
+    "explanation": "Kafka：高吞吐、持久化、流处理（日志、监控、大数据）。RabbitMQ：低延迟、复杂路由、事务/确认机制（业务解耦、订单处理）。",
+    "choices": [
+      "Kafka：高吞吐日志流/大数据；RabbitMQ：复杂路由/低延迟业务消息",
+      "Kafka 只用于日志",
+      "RabbitMQ 只用于日志",
+      "两者完全相同"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mq-09",
+    "topic": "mq",
+    "difficulty": "hard",
+    "question": "如何保证消息的顺序消费？",
+    "type": "choice",
+    "tags": [
+      "MQ",
+      "顺序消费"
+    ],
+    "explanation": "顺序消费保障：1) 消息发送：相同业务标识发到同一个队列/RabbitMQ 队列/Kafka 相同 partition；2) 消费者：单线程消费或内存队列 + 单线程处理。",
+    "choices": [
+      "相同业务标识（如 orderId）的消息发到同一个队列/分区，消费者单线程消费",
+      "消息队列自动保证",
+      "消息乱序是正常的",
+      "无法保证"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mq-10",
+    "topic": "mq",
+    "difficulty": "medium",
+    "question": "Kafka 的消息可靠性如何保证（ACK 机制）？",
+    "type": "choice",
+    "tags": [
+      "Kafka",
+      "ACK"
+    ],
+    "explanation": "acks=0：不等待确认，最快但最不可靠。acks=1（默认）：Leader 写入本地即返回。acks=all（-1）：所有 ISR 副本写入成功才返回，最可靠。",
+    "choices": [
+      "acks=0/1/all（all 最可靠，需 ISR 全副本确认）；配合 min.insync.replicas",
+      "只有 acks=1",
+      "只有 acks=0",
+      "没有 ACK 机制"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mq-11",
+    "topic": "mq",
+    "difficulty": "hard",
+    "question": "如何保证 RabbitMQ 的消息不丢失（生产者→Broker→消费者）？",
+    "type": "choice",
+    "tags": [
+      "RabbitMQ",
+      "可靠性"
+    ],
+    "explanation": "生产者：confirm 模式（异步确认）。Broker：持久化交换机/队列 + 消息标记 persistent + 镜像队列。消费者：手动 ack（autoAck=false），处理完再确认。",
+    "choices": [
+      "生产者 confirm + 持久化；Broker 持久化 + 镜像队列；消费者手动 ack",
+      "消息总会丢失",
+      "自动 ack 即可",
+      "只有持久化即可"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mysql-01",
+    "topic": "mysql",
+    "difficulty": "medium",
+    "question": "MySQL 存储引擎有哪些？InnoDB 和 MyISAM 的核心区别？",
+    "type": "choice",
+    "tags": [
+      "MySQL",
+      "InnoDB",
+      "MyISAM"
+    ],
+    "explanation": "InnoDB（默认）：支持 ACID 事务、行级锁、外键、崩溃恢复（redo log）、MVCC。MyISAM：不支持事务，表级锁，不支持外键，但读取速度快（无事务开销）。",
+    "choices": [
+      "InnoDB（事务/行锁/外键/崩溃恢复）；MyISAM（无事务/表锁/无外键/速度快）",
+      "InnoDB 不支持事务",
+      "MyISAM 支持事务",
+      "两者完全相同"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mysql-02",
+    "topic": "mysql",
+    "difficulty": "medium",
+    "question": "MySQL 索引的数据结构？为什么用 B+ 树？",
+    "type": "choice",
+    "tags": [
+      "MySQL",
+      "索引",
+      "B+树"
+    ],
+    "explanation": "InnoDB 用 B+ 树（聚簇索引）。原因：1) 非叶子节点只存键值，相同高度可存更多键，树更矮，IO 更少；2) 叶子节点双向链表，范围查询/排序高效；3) 稳定（查询次数固定）。",
+    "choices": [
+      "B+ 树（非叶子节点存索引，叶子节点存数据+指针）；比 Hash 有序、比 B-树范围查询快",
+      "Hash 索引",
+      "Array 索引",
+      "B-树（非叶子节点也存数据）"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mysql-03",
+    "topic": "mysql",
+    "difficulty": "medium",
+    "question": "MySQL 事务隔离级别？默认级别？分别解决什么问题？",
+    "type": "choice",
+    "tags": [
+      "MySQL",
+      "事务",
+      "隔离级别"
+    ],
+    "explanation": "4 个级别：1) READ UNCOMMITTED（脏读）；2) READ COMMITTED（不可重复读，Oracle/PostgreSQL 默认）；3) REPEATABLE READ（幻读，MySQL InnoDB 默认，MVCC+Next-Key Lock）；4) SERIALIZABLE（完全隔离，性能差）。",
+    "choices": [
+      "READ UNCOMMITTED/READ COMMITTED/REPEATABLE READ/SERIALIZABLE；默认 RR（可重复读）",
+      "默认 READ UNCOMMITTED",
+      "默认 SERIALIZABLE",
+      "默认 READ COMMITTED"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mysql-04",
+    "topic": "mysql",
+    "difficulty": "medium",
+    "question": "MySQL 的 MVCC 实现原理？",
+    "type": "choice",
+    "tags": [
+      "MySQL",
+      "MVCC"
+    ],
+    "explanation": "MVCC（Multi-Version Concurrency Control）：通过 Undo Log 保存历史版本 + ReadView（当前活跃事务快照）实现快照读。InnoDB RR：事务首次查询时生成 ReadView（可重复读）；RC：每次查询生成 ReadView。",
+    "choices": [
+      "Undo Log + ReadView；每条记录有隐藏的 DB_TRX_ID/DB_ROLL_PTR；RR 级别用 ReadView 快照，RC 级别每次查询生成 ReadView",
+      "只有 ReadView",
+      "只有 Undo Log",
+      "没有 MVCC"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mysql-05",
+    "topic": "mysql",
+    "difficulty": "hard",
+    "question": "MySQL 的三大日志：redo log、undo log、binlog 分别是什么？作用？",
+    "type": "choice",
+    "tags": [
+      "MySQL",
+      "redo log",
+      "binlog"
+    ],
+    "explanation": "redo log：InnoDB 引擎层，物理日志，用于崩溃恢复（WAL）。undo log：逻辑日志，用于事务回滚和 MVCC。binlog：Server 层，逻辑日志，用于主从复制和数据恢复。",
+    "choices": [
+      "redo log（InnoDB 崩溃恢复）、undo log（事务回滚+MVCC）、binlog（主从复制/数据恢复）",
+      "只有 redo log",
+      "只有 undo log",
+      "只有 binlog"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mysql-06",
+    "topic": "mysql",
+    "difficulty": "medium",
+    "question": "MySQL 索引失效的场景有哪些？",
+    "type": "choice",
+    "tags": [
+      "MySQL",
+      "索引"
+    ],
+    "explanation": "失效场景：1) 隐式转换（字符串不加引号）；2) 前导 %（like '%xxx'）；3) OR 有非索引列；4) 函数/计算（where year(create_time)=2024）；5) 违背最左前缀。",
+    "choices": [
+      "隐式类型转换、前导模糊查询%、OR 条件有非索引列、使用函数/计算、违背最左前缀",
+      "只有前导模糊查询",
+      "索引不会失效",
+      "所有查询都用索引"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mysql-07",
+    "topic": "mysql",
+    "difficulty": "medium",
+    "question": "MySQL 的优化手段有哪些？",
+    "type": "choice",
+    "tags": [
+      "MySQL",
+      "优化"
+    ],
+    "explanation": "优化策略：索引（覆盖索引、避免回表）、SQL（避免 SELECT *、避免子查询、分页优化）、分库分表（水平/垂直）、读写分离（主库写、从库读）、缓存层（Redis）。",
+    "choices": [
+      "索引优化（避免全表扫描）、SQL 优化（避免 SELECT *、避免子查询）、分库分表、读写分离、缓存层",
+      "只有索引优化",
+      "只有 SQL 优化",
+      "没有优化手段"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mysql-08",
+    "topic": "mysql",
+    "difficulty": "medium",
+    "question": "MySQL 主从复制的原理？",
+    "type": "choice",
+    "tags": [
+      "MySQL",
+      "主从复制"
+    ],
+    "explanation": "1) 主库写入 binlog（逻辑日志）；2) 从库 I/O 线程读取 binlog 写入 relay log；3) 从库 SQL 线程读取 relay log 重放。一主多从、读写分离、数据备份。",
+    "choices": [
+      "主库 binlog → 从库 I/O 线程读取 → SQL 线程重放 → 从库数据一致",
+      "主库直接同步到从库",
+      "从库主动拉取",
+      "没有复制机制"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mysql-09",
+    "topic": "mysql",
+    "difficulty": "hard",
+    "question": "MySQL 聚簇索引和非聚簇索引（二级索引）的区别？",
+    "type": "choice",
+    "tags": [
+      "MySQL",
+      "索引"
+    ],
+    "explanation": "聚簇索引（InnoDB 主键）：叶子节点存储完整行数据。二级索引：叶子节点存储主键值，查询时先查二级索引得到主键，再回表查聚簇索引。",
+    "choices": [
+      "聚簇索引（主键）叶子节点存完整数据；二级索引叶子节点存主键值，需回表",
+      "两者都存完整数据",
+      "两者都只存键值",
+      "没有聚簇索引"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mysql-10",
+    "topic": "mysql",
+    "difficulty": "medium",
+    "question": "MySQL 索引覆盖（Covering Index）是什么？",
+    "type": "choice",
+    "tags": [
+      "MySQL",
+      "索引覆盖"
+    ],
+    "explanation": "覆盖索引：SELECT 的列都在索引中，InnoDB 只需扫描索引树，无需回表。条件：1) 索引包含所有查询字段；2) 避免 SELECT *。",
+    "choices": [
+      "查询所需字段都在索引中，无需回表；可大幅提升性能",
+      "所有查询都需要回表",
+      "索引只能包含主键",
+      "覆盖索引会降低性能"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "mysql-11",
+    "topic": "mysql",
+    "difficulty": "hard",
+    "question": "MySQL 事务隔离级别中，RR 如何解决幻读？",
+    "type": "choice",
+    "tags": [
+      "MySQL",
+      "事务",
+      "幻读"
+    ],
+    "explanation": "RR（可重复读）解决幻读：1) MVCC 快照读（Undo Log + ReadView）；2) 当前读使用 Next-Key Lock（行锁 + 间隙锁），锁定范围内的插入/删除操作。",
+    "choices": [
+      "Next-Key Lock（行锁 + 间隙锁）+ MVCC 快照读，避免插入/删除幻影行",
+      "RR 不能解决幻读",
+      "RR 通过表锁解决",
+      "RR 通过乐观锁解决"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "redis-01",
+    "topic": "redis",
+    "difficulty": "easy",
+    "question": "Redis 的五种基本数据类型？",
+    "type": "choice",
+    "tags": [
+      "Redis",
+      "数据类型"
+    ],
+    "explanation": "Redis 基础类型：String（字符串）、Hash（哈希）、List（列表）、Set（集合，无序不重复）、ZSet（有序集合，带 score）。",
+    "choices": [
+      "String、Hash、List、Set、ZSet",
+      "只有 String",
+      "只有 Hash 和 List",
+      "只有 Set"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "redis-02",
+    "topic": "redis",
+    "difficulty": "easy",
+    "question": "Redis 为什么快？",
+    "type": "choice",
+    "tags": [
+      "Redis",
+      "性能"
+    ],
+    "explanation": "Redis 快的原因：1) 完全内存存储；2) 单线程模型（避免上下文切换和锁竞争），配合 IO 多路复用（epoll）；3) 高效的数据结构（跳表、哈希表等）。",
+    "choices": [
+      "内存存储、单线程（避免上下文切换）+ IO 多路复用、高效数据结构",
+      "因为是多线程",
+      "因为使用硬盘",
+      "因为数据库小"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "redis-03",
+    "topic": "redis",
+    "difficulty": "medium",
+    "question": "Redis 持久化方式有哪些？各自优缺点？",
+    "type": "choice",
+    "tags": [
+      "Redis",
+      "持久化"
+    ],
+    "explanation": "RDB：二进制快照，恢复快，适合备份，但可能丢失最后一次快照后的数据。AOF：每写操作追加到日志，数据更安全，但文件大、恢复慢。混合模式（RDB+AOF）兼顾。",
+    "choices": [
+      "RDB（快照，速度快恢复快但可能丢数据）、AOF（追加日志，数据更安全但文件大恢复慢）",
+      "只有 RDB",
+      "只有 AOF",
+      "没有持久化"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "redis-04",
+    "topic": "redis",
+    "difficulty": "medium",
+    "question": "Redis 缓存雪崩、缓存穿透、缓存击穿是什么？如何解决？",
+    "type": "choice",
+    "tags": [
+      "Redis",
+      "缓存问题"
+    ],
+    "explanation": "雪崩：大量 key 同时过期 → 请求打数据库。解决：过期时间加随机值。穿透：查询不存在的数据 → 直接打数据库。解决：缓存空值/布隆过滤器。击穿：热点 key 过期瞬间大量请求 → 解决：互斥锁/热点永不过期。",
+    "choices": [
+      "雪崩（大量 key 同时过期）、穿透（查询不存在的数据）、击穿（热点 key 过期）；解决：过期时间加随机/空值缓存/互斥锁/热点永不过期",
+      "三者相同",
+      "只有雪崩",
+      "没有解决方法"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "redis-05",
+    "topic": "redis",
+    "difficulty": "medium",
+    "question": "Redis 的过期策略和内存淘汰策略？",
+    "type": "choice",
+    "tags": [
+      "Redis",
+      "过期",
+      "淘汰"
+    ],
+    "explanation": "过期：惰性（访问时检查）+ 定期（后台采样删除）。淘汰：noeviction（报错）、allkeys-lru、volatile-lru、allkeys-lfu、volatile-lfu、allkeys-random、volatile-random、allkeys-ttl。",
+    "choices": [
+      "过期：惰性删除+定期删除；淘汰：LRU/LFU/Random/AllKeys/Volatile",
+      "只有惰性删除",
+      "只有定期删除",
+      "没有淘汰策略"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "redis-06",
+    "topic": "redis",
+    "difficulty": "medium",
+    "question": "Redis 主从复制的原理？哨兵模式？集群模式？",
+    "type": "choice",
+    "tags": [
+      "Redis",
+      "复制",
+      "集群"
+    ],
+    "explanation": "主从：异步复制，主库写→从库读。哨兵：监控主库、自动故障转移、通知客户端。集群（Redis Cluster）：16384 个槽位，多主多从，CRC16(key) mod 16384 决定节点。",
+    "choices": [
+      "主从：主写从读，异步复制；哨兵：监控主库故障自动切换；集群：多主多从分片（CRC16）",
+      "只有主从复制",
+      "只有哨兵",
+      "只有集群"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "redis-07",
+    "topic": "redis",
+    "difficulty": "medium",
+    "question": "Redis 的 String 底层实现？",
+    "type": "choice",
+    "tags": [
+      "Redis",
+      "String"
+    ],
+    "explanation": "String 底层：int（8 字节整数）、embstr（≤44 字节，连续内存）、raw（>44 字节，SDS + 对象分离）。",
+    "choices": [
+      "int（8字节整数）、embstr（≤44字节短字符串）、raw（>44字节长字符串）",
+      "只有 raw",
+      "只有 int",
+      "只有 embstr"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "redis-08",
+    "topic": "redis",
+    "difficulty": "medium",
+    "question": "Redis 的 Hash 底层实现？",
+    "type": "choice",
+    "tags": [
+      "Redis",
+      "Hash"
+    ],
+    "explanation": "Hash 底层：当所有字段都满足 ziplist 编码条件时使用 ziplist（紧凑内存），否则使用 hashtable（O(1) 查找）。",
+    "choices": [
+      "ziplist（小集合）、hashtable（大集合）",
+      "只有 hashtable",
+      "只有 ziplist",
+      "只有 linked list"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "redis-09",
+    "topic": "redis",
+    "difficulty": "medium",
+    "question": "Redis 的 Set 和 ZSet 底层实现？",
+    "type": "choice",
+    "tags": [
+      "Redis",
+      "Set",
+      "ZSet"
+    ],
+    "explanation": "Set：intset（纯整数，紧凑）+ hashtable。ZSet：跳表（skiplist）+ dict（哈希表）。跳表用于有序操作。",
+    "choices": [
+      "Set：intset（纯整数）/hashtable；ZSet：ziplist + skiplist（跳表）",
+      "Set：只有 hashtable",
+      "ZSet：只有红黑树",
+      "两者都只有 hashtable"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "redis-10",
+    "topic": "redis",
+    "difficulty": "medium",
+    "question": "Redis Pipeline 的作用？",
+    "type": "choice",
+    "tags": [
+      "Redis",
+      "Pipeline"
+    ],
+    "explanation": "Pipeline：批量发送多个命令到 Redis，一次性返回结果。作用：减少网络 RTT（往返时间）。注意：pipeline 非原子（中间有错误不影响后续）。",
+    "choices": [
+      "批量执行命令，减少 RTT（往返时间），提升吞吐量",
+      "单条命令执行",
+      "只用于事务",
+      "没有作用"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "spring-01",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring 的核心模块有哪些？",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "核心模块"
+    ],
+    "explanation": "Spring Framework 核心模块：Core/Beans（IoC 容器）、Context（应用上下文）、AOP（面向切面）、JDBC（数据访问）、ORM（集成 Hibernate）、Web（MVC/WebFlux）、Test（测试支持）。",
+    "choices": [
+      "Core、Bean、Context、AOP、JDBC、ORM、Web、Test",
+      "只有 Core",
+      "只有 MVC",
+      "没有模块"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "spring-02",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring IoC 和 DI 分别是什么？",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "IoC",
+      "DI"
+    ],
+    "explanation": "IoC（Inversion of Control）：控制反转，对象生命周期由容器管理而非 new。DI（Dependency Injection）：依赖注入，IoC 的实现方式（setter/构造函数/字段注入）。",
+    "choices": [
+      "IoC 控制反转（对象创建交给容器）；DI 依赖注入（属性/构造函数注入）",
+      "IoC 依赖注入，DI 控制反转",
+      "两者相同",
+      "两者都是手动创建对象"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "spring-03",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring Bean 的作用域有哪些？",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "Bean",
+      "作用域"
+    ],
+    "explanation": "singleton（单例，默认）、prototype（每次 new）、request（Web 每次请求）、session（每次会话）、application（ServletContext）、websocket（WebSocket 会话）。",
+    "choices": [
+      "singleton、prototype、request、session、application、websocket",
+      "只有 singleton",
+      "只有 prototype",
+      "只有 request"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "spring-04",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring Bean 的生命周期？",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "Bean",
+      "生命周期"
+    ],
+    "explanation": "1) 实例化（反射创建）；2) 属性注入（依赖注入）；3) Aware 回调（BeanNameAware 等）；4) BeanPostProcessor（前后置处理）；5) 初始化（@PostConstruct/init-method）；6) 使用；7) 销毁（@PreDestroy/destroy-method）。",
+    "choices": [
+      "实例化→属性注入→Aware 回调→BeanPostProcessor→初始化→使用→销毁",
+      "只有实例化和销毁",
+      "只有属性注入",
+      "没有生命周期"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "spring-05",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring AOP 的核心概念？",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "AOP"
+    ],
+    "explanation": "Aspect：横切关注点的模块化；JoinPoint：程序执行点（方法调用）；Advice：在特定 JoinPoint 执行的动作（前置/后置/环绕/异常/返回）；Pointcut：匹配 JoinPoint 的表达式；Weaving：将 Aspect 应用到目标对象的过程。",
+    "choices": [
+      "Aspect（切面）、JoinPoint（连接点）、Advice（通知）、Pointcut（切点）、Weaving（织入）",
+      "只有 Aspect",
+      "只有 Advice",
+      "只有 Pointcut"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "spring-06",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring MVC 的执行流程？",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "MVC"
+    ],
+    "explanation": "1) 客户端发送 HTTP 请求；2) DispatcherServlet 接收；3) HandlerMapping 找到 Controller；4) Controller 处理业务逻辑；5) 返回 ModelAndView；6) ViewResolver 解析视图；7) 渲染返回客户端。",
+    "choices": [
+      "客户端请求→DispatcherServlet→HandlerMapping→Controller→ViewResolver→视图渲染",
+      "直接渲染视图",
+      "只有 Controller",
+      "只有 DispatcherServlet"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "spring-07",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring 事务传播行为有哪些？",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "事务"
+    ],
+    "explanation": "7 种传播行为：REQUIRED（有则加入，无则新建）、REQUIRES_NEW（挂起当前，新建）、SUPPORTS（有则加入，无则非事务）、NOT_SUPPORTED（非事务）、MANDATORY（必须有）、NEVER（必须非事务）、NESTED（嵌套事务，Savepoint）。",
+    "choices": [
+      "REQUIRED/REQUIRES_NEW/SUPPORTS/NOT_SUPPORTED/MANDATORY/NEVER/NESTED",
+      "只有 REQUIRED",
+      "只有 SUPPORTS",
+      "没有传播行为"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "spring-08",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring 自动装配的注解有哪些？",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "自动装配"
+    ],
+    "explanation": "@Autowired（Spring 默认按类型注入，required=true 找不到抛异常）；@Resource（JSR-250，按名称注入，找不到按类型）；@Inject（JSR-330，标准注入）；@Qualifier（指定注入名称）。",
+    "choices": [
+      "@Autowired、@Resource、@Inject、@Qualifier",
+      "只有 @Autowired",
+      "只有 @Resource",
+      "只有 @Inject"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "spring-09",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring 循环依赖是什么？如何解决？",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "循环依赖"
+    ],
+    "explanation": "循环依赖：A 依赖 B，B 依赖 A。Spring 通过三级缓存解决。setter/字段注入可解决，构造器注入会抛异常。",
+    "choices": [
+      "三级缓存（singletonObjects/earlySingletonObjects/singletonFactories）；setter 注入可解决，构造器注入不可解决",
+      "构造器注入可解决",
+      "无法解决",
+      "只有 AOP 会有循环依赖"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "spring-10",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring Boot 自动装配原理？",
+    "type": "choice",
+    "tags": [
+      "Spring Boot",
+      "自动装配"
+    ],
+    "explanation": "@SpringBootApplication = @Configuration + @EnableAutoConfiguration + @ComponentScan。@EnableAutoConfiguration 通过 spring.factories 加载自动配置类，根据条件注解激活。",
+    "choices": [
+      "@SpringBootConfiguration + @EnableAutoConfiguration + @ComponentScan；通过 spring.factories 加载自动配置类",
+      "只有 @SpringBootApplication",
+      "只有自动配置类",
+      "没有自动装配"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "spring-11",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring Boot Starter 的作用？",
+    "type": "choice",
+    "tags": [
+      "Spring Boot",
+      "Starter"
+    ],
+    "explanation": "Starter：解决依赖混乱，一个 starter 引入相关依赖集合。如 spring-boot-starter-web = spring-webmvc + tomcat + jackson + spring-boot-starter-tomcat。",
+    "choices": [
+      "一站式依赖管理（如 spring-boot-starter-web 引入 spring-webmvc + tomcat + jackson）",
+      "只有日志功能",
+      "只有数据库功能",
+      "没有作用"
+    ],
+    "correct": 0
+  },
+  {
+    "id": "spring-12",
+    "topic": "spring",
+    "difficulty": "medium",
+    "question": "Spring 中 BeanFactory 和 ApplicationContext 的区别？",
+    "type": "choice",
+    "tags": [
+      "Spring",
+      "容器"
+    ],
+    "explanation": "BeanFactory：基础 IoC 容器，延迟加载。ApplicationContext：扩展容器，饿汉加载，支持国际化、事件传播、AOP、Web 环境。",
+    "choices": [
+      "BeanFactory（基础容器，延迟加载）；ApplicationContext（扩展容器，支持 AOP/事件/国际化/Web）",
+      "两者完全相同",
+      "ApplicationContext 功能更少",
+      "BeanFactory 支持事件"
+    ],
+    "correct": 0
   }
 ];
+window.BANK = BANK;
+var MODULES = [
+  {
+    "name": "algorithm",
+    "count": 8,
+    "file": "algorithm.json"
+  },
+  {
+    "name": "collection",
+    "count": 15,
+    "file": "collection.json"
+  },
+  {
+    "name": "concurrency",
+    "count": 15,
+    "file": "concurrency.json"
+  },
+  {
+    "name": "core",
+    "count": 14,
+    "file": "core.json"
+  },
+  {
+    "name": "design-patterns",
+    "count": 15,
+    "file": "design-patterns.json"
+  },
+  {
+    "name": "jvm",
+    "count": 11,
+    "file": "jvm.json"
+  },
+  {
+    "name": "mq",
+    "count": 11,
+    "file": "mq.json"
+  },
+  {
+    "name": "mysql",
+    "count": 11,
+    "file": "mysql.json"
+  },
+  {
+    "name": "redis",
+    "count": 10,
+    "file": "redis.json"
+  },
+  {
+    "name": "spring",
+    "count": 12,
+    "file": "spring.json"
+  }
+];
+window.MODULES = MODULES;
