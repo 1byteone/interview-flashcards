@@ -7,7 +7,10 @@
     "question": "画出 Java 线程 6 种状态及转换条件（NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED）。",
     "answer": "NEW --start()--> RUNNABLE\nRUNNABLE --synchronized 等锁--> BLOCKED\nRUNNABLE --Object.wait() / Thread.join() / LockSupport.park()--> WAITING\nRUNNABLE --Thread.sleep() / wait(timeout) / parkNanos/parkUntil--> TIMED_WAITING\nWAITING/TIMED_WAITING --notify/notifyAll / interrupt / 超时结束--> RUNNABLE\nRUNNABLE --run() 结束 / 未捕获异常--> TERMINATED",
     "explanation": "BLOCKED 仅指等待 monitor 锁；WAITING/TIMED_WAITING 是显式等待。面试常考：sleep 不释放锁，wait 释放锁；interrupt 只能打断 WAITING/TIMED_WAITING，不能打断 BLOCKED。",
-    "tags": ["thread-state", "lifecycle"],
+    "tags": [
+      "thread-state",
+      "lifecycle"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 5
   },
@@ -25,7 +28,11 @@
     ],
     "answer": 1,
     "explanation": "sleep 是 Thread 静态方法，不释放监视器锁；wait 是 Object 实例方法，必须在同步块中调用，调用时释放锁并进入等待队列。",
-    "tags": ["sleep", "wait", "lock"],
+    "tags": [
+      "sleep",
+      "wait",
+      "lock"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 2
   },
@@ -37,7 +44,11 @@
     "question": "volatile 保证了什么？禁止了什么指令重排？",
     "answer": "保证：可见性（写后立即刷主存，读前从主存加载）、有序性（禁止 volatile 写/读与其前后操作重排）。\n不保证：原子性（i++ 非原子）。\n内存屏障：LoadLoad、LoadStore、StoreStore、StoreLoad。volatile 写前 StoreStore，写后 StoreLoad；读前 LoadLoad，读后 LoadStore。",
     "explanation": "DCL 单例需 volatile 禁止指令重排（分配内存、初始化对象、赋值引用可能乱序）。long/double 非原子读写，volatile 可保证 64 位原子。",
-    "tags": ["volatile", "memory-barrier", "happens-before"],
+    "tags": [
+      "volatile",
+      "memory-barrier",
+      "happens-before"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 5
   },
@@ -49,7 +60,10 @@
     "question": "列举 8 条 Happens-Before 规则。",
     "answer": "1. 程序次序：单线程内按代码顺序。2. 管程锁定：unlock hb 后续 lock。3. volatile 变量：写 hb 后续读。4. 线程启动：start() hb 线程内动作。5. 线程终止：线程内动作 hb join() 返回。6. 线程中断：interrupt() hb 被中断线程检测到。7. 对象终结：构造函数结束 hb finalize()。8. 传递性：A hb B 且 B hb C => A hb C。",
     "explanation": "HB 是 JMM 判断线程安全的核心。面试常问：如何用 HB 证明 DCL 单例安全 / volatile 语义 / 锁语义。",
-    "tags": ["happens-before", "jmm"],
+    "tags": [
+      "happens-before",
+      "jmm"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 5
   },
@@ -61,7 +75,11 @@
     "question": "synchronized 锁升级过程：无锁 -> 偏向锁 -> 轻量级锁 -> 重量级锁。各阶段触发条件？",
     "answer": "1. 无锁：对象头 Mark Word 存哈希码/分代年龄。\n2. 偏向锁：首次获取锁，CAS 设置线程 ID 到 Mark Word，后续同线程进入无 CAS。撤销需全局安全点（STW）。\n3. 轻量级锁：竞争线程 CAS 将 Mark Word 指向栈帧 Lock Record，自旋获取。\n4. 重量级锁：自旋超过阈值（-XX:PreBlockSpin=10）或等待线程过多，膨胀为 ObjectMonitor，阻塞等待。\n\nJDK 15+ 偏向锁默认关闭（-XX:-UseBiasedLocking）。",
     "explanation": "锁升级不可逆（除偏向锁可撤销）。面试重点：偏向锁为何要 STW 撤销、自旋适应性调整、锁消除/粗化优化。",
-    "tags": ["synchronized", "lock-upgrade", "biased-locking"],
+    "tags": [
+      "synchronized",
+      "lock-upgrade",
+      "biased-locking"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 8
   },
@@ -73,7 +91,12 @@
     "question": "AQS 核心组件：state、CLH 队列、Condition 队列。tryAcquire/tryRelease 模板方法模式。",
     "answer": "state：volatile int，代表锁状态（重入计数/许可数）。\nCLH 队列：双向链表，节点 Node {Thread thread, Node prev/next, int waitStatus}。waitStatus: CANCELLED=1, SIGNAL=-1, CONDITION=-2, PROPAGATE=-3。\n获取锁：tryAcquire 失败 -> addWaiter(Node.EXCLUSIVE) -> acquireQueued 自旋/park。\n释放锁：tryRelease 成功 -> unparkSuccessor 唤醒后继。\nCondition：每个 ConditionObject 维护单向链表，await() 释放锁并入 Condition 队列，signal() 移回 CLH 队列。",
     "explanation": "AQS 是 JUC 同步器基石。ReentrantLock/ReentrantReadWriteLock/Semaphore/CountDownLatch 均基于 AQS 扩展。掌握 AQS 即掌握 JUC。",
-    "tags": ["aqs", "clh", "condition", "reentrantlock"],
+    "tags": [
+      "aqs",
+      "clh",
+      "condition",
+      "reentrantlock"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 10
   },
@@ -91,7 +114,11 @@
     ],
     "answer": 3,
     "explanation": "ReentrantLock 必须在 finally 中 unlock()，否则死锁。synchronized 隐式释放。其余三项是 ReentrantLock 独有优势。",
-    "tags": ["reentrantlock", "synchronized", "fair-lock"],
+    "tags": [
+      "reentrantlock",
+      "synchronized",
+      "fair-lock"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 3
   },
@@ -103,7 +130,11 @@
     "question": "使用 ReentrantReadWriteLock 实现线程安全的缓存：读并发高，写独占。",
     "answer": "class Cache<K, V> {\n    private final Map<K, V> map = new HashMap<>();\n    private final ReentrantReadWriteLock rwLock = new ReentrantReadWriteLock();\n    private final Lock r = rwLock.readLock();\n    private final Lock w = rwLock.writeLock();\n\n    public V get(K key) {\n        r.lock();\n        try { return map.get(key); }\n        finally { r.unlock(); }\n    }\n    public V put(K key, V value) {\n        w.lock();\n        try { return map.put(key, value); }\n        finally { w.unlock(); }\n    }\n    // 升级锁不支持，需避免读锁中获取写锁\n}",
     "explanation": "读锁共享、写锁独占、读写互斥。支持锁降级（写->读），不支持锁升级。StampedLock 进一步优化（乐观读）。",
-    "tags": ["readwritelock", "cache", "stampedlock"],
+    "tags": [
+      "readwritelock",
+      "cache",
+      "stampedlock"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 6,
     "testCases": [
@@ -112,6 +143,12 @@
         "expectedOutput": "无数据竞争，读吞吐高",
         "description": "读写分离验证"
       }
+    ],
+    "checklist": [
+      "方法签名与题意一致",
+      "边界条件已处理",
+      "时间复杂度满足要求",
+      "已考虑空输入/异常情况"
     ]
   },
   {
@@ -122,7 +159,11 @@
     "question": "ThreadPoolExecutor 7 个核心参数含义？拒绝策略有哪 4 种？",
     "answer": "corePoolSize、maximumPoolSize、keepAliveTime、unit、workQueue、threadFactory、handler。\n拒绝策略：AbortPolicy(默认抛异常)、CallerRunsPolicy(调用者执行)、DiscardPolicy(静默丢弃)、DiscardOldestPolicy(丢弃队首)。\n\n执行流程：核心池未满 -> 新建核心线程；核心池满 -> 入队；队列满 -> 新建非核心线程；非核心池满 -> 拒绝策略。",
     "explanation": "生产建议：有界队列 + CallerRunsPolicy 实现背压。CPU 密集 core=CPU+1，IO 密集 core=2*CPU。避免 Executors 默认无界队列 OOM。",
-    "tags": ["threadpool", "executor", "rejection-policy"],
+    "tags": [
+      "threadpool",
+      "executor",
+      "rejection-policy"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 5
   },
@@ -134,7 +175,11 @@
     "question": "CompletableFuture 串行/并行/组合编排：supplyAsync -> thenApply -> thenCombine -> exceptionally。",
     "answer": "CompletableFuture<String> f1 = CompletableFuture.supplyAsync(() -> {\n    sleep(100); return \"A\";\n});\nCompletableFuture<String> f2 = CompletableFuture.supplyAsync(() -> {\n    sleep(200); return \"B\";\n});\n\n// 并行组合\nCompletableFuture<String> combined = f1.thenCombine(f2, (a, b) -> a + b);\n// 串行依赖\nCompletableFuture<String> chained = f1.thenApplyAsync(s -> s + \"->C\");\n// 异常处理\nCompletableFuture<String> safe = combined.exceptionally(e -> \"fallback\");\n\n// 全部完成\nCompletableFuture.allOf(f1, f2).join();",
     "explanation": "thenApply/thenAccept/thenRun 同步执行；Async 版本异步执行（默认 commonPool）。thenCompose 扁平化嵌套 Future。handle/whenComplete 处理结果+异常。",
-    "tags": ["completablefuture", "async", "composition"],
+    "tags": [
+      "completablefuture",
+      "async",
+      "composition"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 8,
     "testCases": [
@@ -143,6 +188,12 @@
         "expectedOutput": "总耗时 ~100ms",
         "description": "并行组合验证"
       }
+    ],
+    "checklist": [
+      "方法签名与题意一致",
+      "边界条件已处理",
+      "时间复杂度满足要求",
+      "已考虑空输入/异常情况"
     ]
   },
   {
@@ -153,7 +204,11 @@
     "question": "ThreadLocal 为什么会内存泄漏？如何避免？",
     "answer": "ThreadLocalMap 的 Entry 继承 WeakReference<ThreadLocal<?>>，key 弱引用。\n泄漏场景：ThreadLocal 实例不再强引用，但线程池线程长存 -> key 变 null，value 强引用无法 GC -> Entry 残留。\n避免：1. 显式 remove()。2. 静态 ThreadLocal + try-finally。3. 线程池任务结束清理。4. JDK 8+ 清理逻辑在 get/set/remove 时启发式清理过期 Entry。",
     "explanation": "阿里巴巴手册强制：ThreadLocal 必须手动 remove。Spring RequestContextHolder、Druid 连接池均有清理逻辑。",
-    "tags": ["threadlocal", "memory-leak", "weakreference"],
+    "tags": [
+      "threadlocal",
+      "memory-leak",
+      "weakreference"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 5
   },
@@ -165,7 +220,11 @@
     "question": "ForkJoinPool 工作窃取原理？适用场景？",
     "answer": "每个工作线程维护双端队列：自己 push/pop 任务（栈模式），空闲时随机窃取其他线程队列头部任务（队列模式）。\n减少竞争：只在自己队列尾部操作，窃取只读头部。\n适用：分治任务（RecursiveTask/RecursiveAction）、大数组并行排序、Stream.parallel() 底层。\n不适用：IO 密集、长阻塞任务（会阻塞工作线程，需 ManagedBlocker）。",
     "explanation": "JDK 8 parallelStream 默认使用 commonPool。CPU 密集分治任务首选。",
-    "tags": ["forkjoin", "work-stealing", "parallel-stream"],
+    "tags": [
+      "forkjoin",
+      "work-stealing",
+      "parallel-stream"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 5
   }

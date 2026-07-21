@@ -13,7 +13,11 @@
     ],
     "answer": 1,
     "explanation": "ArrayList 扩容为 oldCapacity + (oldCapacity >> 1)，即 1.5 倍。首次添加时默认容量 10。扩容涉及数组拷贝，频繁扩容影响性能，建议预估大小使用构造函数指定初始容量。",
-    "tags": ["arraylist", "expansion", "performance"],
+    "tags": [
+      "arraylist",
+      "expansion",
+      "performance"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 2
   },
@@ -31,7 +35,10 @@
     ],
     "answer": 1,
     "explanation": "LinkedList 是双向链表，实现了 List、Deque、Queue 接口。随机访问 O(n)，头尾增删 O(1)。不实现 RandomAccess 接口。",
-    "tags": ["linkedlist", "data-structure"],
+    "tags": [
+      "linkedlist",
+      "data-structure"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 1
   },
@@ -49,10 +56,16 @@
     ],
     "answer": 3,
     "explanation": "1.8 仍是 lazy 初始化（首次 put 时初始化）。核心变化：1) 红黑树优化长链表；2) 扩容不再重新 hash，用 (e.hash & oldCap) 判断高位；3) 尾插法保持原序，解决 1.7 并发扩容死循环。",
-    "tags": ["hashmap", "jdk1.8", "red-black-tree"],
+    "tags": [
+      "hashmap",
+      "jdk1.8",
+      "red-black-tree"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 5,
-    "referenceLinks": ["https://www.baeldung.com/java-hashmap"]
+    "referenceLinks": [
+      "https://www.baeldung.com/java-hashmap"
+    ]
   },
   {
     "id": "coll-hashmap-resize-deadloop",
@@ -62,8 +75,14 @@
     "question": "为什么 HashMap 1.7 并发扩容会导致死循环？1.8 如何解决？",
     "answer": "1.7 头插法扩容时，同一链表节点顺序反转，多线程并发扩容可能形成环形链表，get 时无限循环。1.8 改为尾插法，保持原相对顺序，不再形成环。同时扩容逻辑改为 (e.hash & oldCap) == 0 判断高位，避免重新计算 hash。",
     "explanation": "这是经典面试题，体会并发下数据结构破坏的后果。生产环境并发场景请用 ConcurrentHashMap。",
-    "tags": ["hashmap", "concurrency", "deadlock"],
-    "prerequisites": ["coll-hashmap-1-7-vs-1-8"],
+    "tags": [
+      "hashmap",
+      "concurrency",
+      "deadlock"
+    ],
+    "prerequisites": [
+      "coll-hashmap-1-7-vs-1-8"
+    ],
     "estimatedMinutes": 5
   },
   {
@@ -80,7 +99,11 @@
     ],
     "answer": 0,
     "explanation": "1.8 废弃 Segment，采用 CAS + synchronized + Node 数组 + 链表/红黑树。put 时对头节点 CAS，失败则 synchronized 锁头节点。size 用 LongAdder 思想（CounterCell 数组）减少竞争。",
-    "tags": ["concurrenthashmap", "cas", "synchronized"],
+    "tags": [
+      "concurrenthashmap",
+      "cas",
+      "synchronized"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 3
   },
@@ -98,8 +121,14 @@
     ],
     "answer": 1,
     "explanation": "baseCount 存基础计数，高并发时用 CounterCell[] 分散计数（LongAdder 思想），size() 返回 baseCount + sum(CounterCell[])。避免单点 CAS 竞争。",
-    "tags": ["concurrenthashmap", "longadder", "size"],
-    "prerequisites": ["coll-concurrenthashmap-segments"],
+    "tags": [
+      "concurrenthashmap",
+      "longadder",
+      "size"
+    ],
+    "prerequisites": [
+      "coll-concurrenthashmap-segments"
+    ],
     "estimatedMinutes": 3
   },
   {
@@ -110,7 +139,11 @@
     "question": "使用 TreeMap 实现：按字符串长度升序排序，长度相同按字典序。请补全 Comparator。",
     "answer": "TreeMap<String, Integer> map = new TreeMap<>((a, b) -> {\n    int lenDiff = a.length() - b.length();\n    return lenDiff != 0 ? lenDiff : a.compareTo(b);\n});\nmap.put(\"apple\", 1);\nmap.put(\"pear\", 2);\nmap.put(\"banana\", 3);\n// 顺序: pear(4), apple(5), banana(6)",
     "explanation": "TreeMap 键必须实现 Comparable 或提供 Comparator。Comparator 需满足自反性、对称性、传递性。注意：比较器必须与 equals 一致，否则违反 Set/Map 约定。",
-    "tags": ["treemap", "comparator", "sorting"],
+    "tags": [
+      "treemap",
+      "comparator",
+      "sorting"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 5,
     "testCases": [
@@ -119,6 +152,12 @@
         "expectedOutput": "kiwi, pear, apple, banana",
         "description": "长度优先，同长字典序"
       }
+    ],
+    "checklist": [
+      "方法签名与题意一致",
+      "边界条件已处理",
+      "时间复杂度满足要求",
+      "已考虑空输入/异常情况"
     ]
   },
   {
@@ -129,7 +168,11 @@
     "question": "基于 LinkedHashMap 实现 LRU 缓存（容量 3），覆盖 removeEldestEntry。",
     "answer": "class LRUCache<K, V> extends LinkedHashMap<K, V> {\n    private final int capacity;\n    LRUCache(int capacity) {\n        super(capacity, 0.75f, true); // accessOrder = true\n        this.capacity = capacity;\n    }\n    @Override\n    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {\n        return size() > capacity;\n    }\n}\n// 测试\nLRUCache<Integer, String> cache = new LRUCache<>(3);\ncache.put(1, \"a\"); cache.put(2, \"b\"); cache.put(3, \"c\");\ncache.get(1); // 访问 1\ncache.put(4, \"d\"); // 淘汰 2\n// 顺序: 3, 1, 4",
     "explanation": "LinkedHashMap 维护双向链表，accessOrder=true 表示按访问顺序调整。removeEldestEntry 在 put/putAll 后调用，返回 true 则移除最久未访问节点。这是手写 LRU 的标准解法。",
-    "tags": ["linkedhashmap", "lru", "cache"],
+    "tags": [
+      "linkedhashmap",
+      "lru",
+      "cache"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 8,
     "testCases": [
@@ -138,6 +181,12 @@
         "expectedOutput": "keys: 3,1,4",
         "description": "LRU 淘汰验证"
       }
+    ],
+    "checklist": [
+      "方法签名与题意一致",
+      "边界条件已处理",
+      "时间复杂度满足要求",
+      "已考虑空输入/异常情况"
     ]
   },
   {
@@ -154,7 +203,11 @@
     ],
     "answer": 1,
     "explanation": "WeakHashMap 使用 ReferenceQueue + WeakReference。键被 GC 回收后，引用进入队列，下次操作 Map 时会调用 expungeStaleEntries 清理失效 Entry。若长期不操作 Map，会暂时残留。",
-    "tags": ["weakhashmap", "weakreference", "gc"],
+    "tags": [
+      "weakhashmap",
+      "weakreference",
+      "gc"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 3
   },
@@ -172,7 +225,11 @@
     ],
     "answer": 1,
     "explanation": "COW 写时复制数组，读无锁，写加锁并复制新数组。适合：读远多于写、遍历时不允许并发修改异常、可容忍读到旧数据。不适合写密集场景（大量数组复制导致 GC 压力）。",
-    "tags": ["copyonwrite", "concurrency", "read-heavy"],
+    "tags": [
+      "copyonwrite",
+      "concurrency",
+      "read-heavy"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 2
   },
@@ -184,7 +241,10 @@
     "question": "列举 4 种常用 BlockingQueue 实现及其特点。",
     "answer": "1. ArrayBlockingQueue：有界数组，FIFO，公平/非公平锁。2. LinkedBlockingQueue：有界/无界链表，FIFO，锁分离（takeLock/putLock），吞吐高。3. PriorityBlockingQueue：无界，优先级堆，不保证同优先级 FIFO。4. DelayQueue：无界，元素实现 Delayed，到期才能取出，用于定时任务。5. SynchronousQueue：容量 0，直接传递，配合线程池缓存策略。",
     "explanation": "生产者-消费者模型核心组件。LinkedBlockingQueue 无界时可能 OOM，生产环境建议指定容量。",
-    "tags": ["blockingqueue", "producer-consumer"],
+    "tags": [
+      "blockingqueue",
+      "producer-consumer"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 4
   },
@@ -202,7 +262,11 @@
     ],
     "answer": 1,
     "explanation": "Deque 继承 Queue，额外提供 addFirst/Last、removeFirst/Last、getFirst/Last 等双端操作。ArrayDeque 非线程安全，性能优于 LinkedList 实现栈/队列。",
-    "tags": ["deque", "queue", "arraydeque"],
+    "tags": [
+      "deque",
+      "queue",
+      "arraydeque"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 1
   }

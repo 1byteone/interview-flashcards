@@ -13,10 +13,16 @@
     ],
     "answer": 3,
     "explanation": "intern() 的语义是：若常量池中已存在等值字符串，返回池中引用；否则将此字符串引用加入常量池并返回。它**不会**总是创建新对象。JDK 7 后常量池移至堆，避免了 PermGen OOM。",
-    "tags": ["string", "constant-pool", "intern"],
+    "tags": [
+      "string",
+      "constant-pool",
+      "intern"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 2,
-    "referenceLinks": ["https://docs.oracle.com/javase/8/docs/api/java/lang/String.html#intern--"]
+    "referenceLinks": [
+      "https://docs.oracle.com/javase/8/docs/api/java/lang/String.html#intern--"
+    ]
   },
   {
     "id": "core-string-builder-vs-buffer",
@@ -32,7 +38,10 @@
     ],
     "answer": 1,
     "explanation": "StringBuffer 所有方法加了 synchronized，线程安全但性能较差；StringBuilder 无同步，单线程下推荐使用。JDK 5 引入 StringBuilder。",
-    "tags": ["string", "thread-safety"],
+    "tags": [
+      "string",
+      "thread-safety"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 1
   },
@@ -50,10 +59,16 @@
     ],
     "answer": 1,
     "explanation": "根据 Java 语言规范：若两个对象 equals() 返回 true，则它们的 hashCode() 必须相等。否则作为 Key 放入 HashMap 时，无法通过 hashCode 定位到同一个桶，导致 containsKey/get 失效。",
-    "tags": ["equals", "hashcode", "hashmap"],
+    "tags": [
+      "equals",
+      "hashcode",
+      "hashmap"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 3,
-    "referenceLinks": ["https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.4.2"]
+    "referenceLinks": [
+      "https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html#jls-8.4.2"
+    ]
   },
   {
     "id": "core-immutable-object",
@@ -63,7 +78,11 @@
     "question": "如何设计一个不可变类？请列出 5 个关键要点。",
     "answer": "1. 类声明为 final，防止被继承；2. 所有字段声明为 private final；3. 不提供任何修改器方法；4. 构造器中对可变参数进行防御性拷贝；5. getter 返回可变字段的防御性拷贝而非原引用。",
     "explanation": "不可变对象天然线程安全，可自由共享。典型例子：String、Integer、LocalDate。参考《Effective Java》Item 17。",
-    "tags": ["immutable", "design", "thread-safety"],
+    "tags": [
+      "immutable",
+      "design",
+      "thread-safety"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 5
   },
@@ -81,7 +100,10 @@
     ],
     "answer": 1,
     "explanation": "泛型信息在编译期擦除，运行时 List<String>.class == List<Integer>.class == List.class。这就是为什么不能 new T()、不能 instanceof 泛型类型。",
-    "tags": ["generics", "type-erasure"],
+    "tags": [
+      "generics",
+      "type-erasure"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 2
   },
@@ -99,7 +121,10 @@
     ],
     "answer": 1,
     "explanation": "Map<String, List<String>> map = new HashMap<>(); 编译器会从左侧推断右侧类型参数。JDK 9 扩展支持匿名类。",
-    "tags": ["generics", "syntax-sugar"],
+    "tags": [
+      "generics",
+      "syntax-sugar"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 1
   },
@@ -117,7 +142,10 @@
     ],
     "answer": 1,
     "explanation": "资源按声明的**逆序**关闭，即后声明的先关闭，符合栈帧回滚逻辑。JDK 9 允许使用 effectively final 变量。",
-    "tags": ["exception", "resource-management"],
+    "tags": [
+      "exception",
+      "resource-management"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 1
   },
@@ -129,7 +157,11 @@
     "question": "简述 final、finally、finalize 的区别。",
     "answer": "final：修饰符，表示不可变/不可继承/不可重写。finally：异常处理块，无论是否异常都会执行（除非 System.exit）。finalize：Object 方法，GC 前调用，已废弃（JDK 9+），不建议使用。",
     "explanation": "finalize 因不可预测、性能差、无法保证执行，被 Cleaner/PhantomReference 替代。",
-    "tags": ["keyword", "gc", "deprecated"],
+    "tags": [
+      "keyword",
+      "gc",
+      "deprecated"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 2
   },
@@ -147,7 +179,11 @@
     ],
     "answer": 0,
     "explanation": "Integer 缓存范围默认 -128~127（可通过 -XX:AutoBoxCacheMax 调整）。127 在缓存内，a/b 指向同一对象；128 不在缓存，c/d 是不同对象。",
-    "tags": ["autoboxing", "cache", "integer"],
+    "tags": [
+      "autoboxing",
+      "cache",
+      "integer"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 2
   },
@@ -159,7 +195,11 @@
     "question": "实现一个方法，将字符串数组用指定分隔符拼接，不使用 String.join / Stream API。",
     "answer": "public static String join(String[] arr, String sep) {\n    if (arr == null || arr.length == 0) return \"\";\n    StringBuilder sb = new StringBuilder();\n    for (int i = 0; i < arr.length; i++) {\n        if (i > 0) sb.append(sep);\n        sb.append(arr[i] == null ? \"\" : arr[i]);\n    }\n    return sb.toString();\n}",
     "explanation": "考察 StringBuilder 基础用法、边界处理、null 安全。实际开发推荐 String.join 或 StringJoiner。",
-    "tags": ["string", "stringbuilder", "algorithm"],
+    "tags": [
+      "string",
+      "stringbuilder",
+      "algorithm"
+    ],
     "prerequisites": [],
     "estimatedMinutes": 5,
     "testCases": [
@@ -178,6 +218,12 @@
         "expectedOutput": "x|y",
         "description": "含 null 元素"
       }
+    ],
+    "checklist": [
+      "方法签名与题意一致",
+      "边界条件已处理",
+      "时间复杂度满足要求",
+      "已考虑空输入/异常情况"
     ]
   },
   {
@@ -188,8 +234,14 @@
     "question": "为下面的 Point 类正确实现 equals() 和 hashCode()。\n\nclass Point {\n    int x, y;\n    Point(int x, int y) { this.x = x; this.y = y; }\n}",
     "answer": "@Override\npublic boolean equals(Object o) {\n    if (this == o) return true;\n    if (o == null || getClass() != o.getClass()) return false;\n    Point p = (Point) o;\n    return x == p.x && y == p.y;\n}\n\n@Override\npublic int hashCode() {\n    return 31 * x + y;\n}",
     "explanation": "equals 需满足：自反性、对称性、传递性、一致性、非空性。hashCode 必须与 equals 一致。使用 31 作为乘数可减少碰撞。",
-    "tags": ["equals", "hashcode", "contract"],
-    "prerequisites": ["core-equals-hashcode-contract"],
+    "tags": [
+      "equals",
+      "hashcode",
+      "contract"
+    ],
+    "prerequisites": [
+      "core-equals-hashcode-contract"
+    ],
     "estimatedMinutes": 5,
     "testCases": [
       {
@@ -207,6 +259,12 @@
         "expectedOutput": "false",
         "description": "与 null 比较"
       }
+    ],
+    "checklist": [
+      "方法签名与题意一致",
+      "边界条件已处理",
+      "时间复杂度满足要求",
+      "已考虑空输入/异常情况"
     ]
   }
 ]

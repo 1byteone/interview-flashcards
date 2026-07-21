@@ -135,6 +135,12 @@
         "expectedOutput": "Manual check",
         "description": "Architectural"
       }
+    ],
+    "checklist": [
+      "方法签名与题意一致",
+      "边界条件已处理",
+      "时间复杂度满足要求",
+      "已考虑空输入/异常情况"
     ]
   },
   {

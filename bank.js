@@ -1,4 +1,4 @@
-window.BANK = [
+const BANK = [
   {
     id: "algo-binary-search",
     topic: "算法",

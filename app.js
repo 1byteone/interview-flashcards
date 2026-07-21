@@ -486,6 +486,7 @@ function renderQuestionDetail(q) {
         <div class="answer-content">${q.answer}</div>
       </div>
       `}
+      ${isCode && typeof restoreCodeDraft === 'function' ? `<script>setTimeout(restoreCodeDraft.bind(null, '${q.id}'), 0)</script>` : ''}
     </div>
     <div class="detail-footer">
       <div class="nav-buttons">
