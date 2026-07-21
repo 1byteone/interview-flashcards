@@ -33,8 +33,12 @@ function loadState() {
     if (saved.wrongHistory) state.wrongHistory = saved.wrongHistory;
   } catch (e) { console.error('loadState failed', e); }
   try {
-    if (typeof sm2 !== 'undefined') {
-      state._sm2 = sm2;
+    if (typeof SM2Engine !== 'undefined') {
+      state._sm2 = new SM2Engine();
+      const savedSm2 = localStorage.getItem(STORAGE_KEY + ':sm2');
+      if (savedSm2) {
+        try { state._sm2.importState(JSON.parse(savedSm2)); } catch (e) { console.error('SM2 restore failed', e); }
+      }
     }
   } catch (e) { console.error('SM2 init failed', e); }
 }
@@ -453,6 +457,7 @@ function renderHome() {
   const progress = Math.round((stats.completed / stats.total) * 100);
   const topics = Object.entries(stats.topicCounts).map(([name, count]) => ({ name, count }));
   const recent = BANK.filter(q => state.completedIds.has(q.id)).slice(-3).reverse();
+  const dueCount = getDueReviewCount();
   return `<div class="home-page">
     <section class="hero-section">
       <div class="hero-content">
@@ -471,9 +476,9 @@ function renderHome() {
           <button class="secondary-btn" onclick="navigateTo('stats')">
             查看进度
           </button>
-          <button class="secondary-btn" onclick="startReview()" id="home-review-btn" style="display: none;">
-            今日复习
-          </button>
+          ${dueCount > 0 ? `<button class="secondary-btn" onclick="startReview()" id="home-review-btn">
+            今日复习 (${dueCount})
+          </button>` : ''}
         </div>
       </div>
       <div class="hero-visual">
@@ -975,3 +980,18 @@ document.addEventListener('DOMContentLoaded', () => {
   handleHashChange();
   window.addEventListener('hashchange', handleHashChange);
 });
+
+function init() {
+  loadState();
+  handleHashChange();
+  window.addEventListener('hashchange', handleHashChange);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+setTimeout(() => {
+  try { render(); } catch (e) { console.error('fallback render failed', e); }
+}, 0);

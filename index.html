@@ -40,13 +40,14 @@
  </button>
  </nav>
  <div id="app"></div>
- <!-- Load generated bank first, then app logic -->
- <script src="dist/bank.generated.js"></script>
- <script src="app.js"></script>
- <script>
- if ('serviceWorker' in navigator) {
- navigator.serviceWorker.register('./sw.js').catch(function() {});
- }
- </script>
+   <!-- Load generated bank first, then app logic -->
+   <script src="bank.js"></script>
+   <script src="algo/sm2.js"></script>
+   <script src="app.js"></script>
+   <script>
+   if ('serviceWorker' in navigator) {
+     navigator.serviceWorker.register('./sw.js').catch(function() {});
+   }
+   </script>
 </body>
 </html>
