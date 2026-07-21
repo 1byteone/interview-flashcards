@@ -21,7 +21,9 @@ const state = {
   reviewMode: false,
   reviewQueue: [],
   reviewIndex: 0,
-  reviewRatings: []
+  reviewRatings: [],
+  codeDrafts: {},
+  checklists: {}
 };
 
 function loadState() {
@@ -31,6 +33,8 @@ function loadState() {
     state.completedIds = new Set(saved.completedIds || []);
     if (saved.practiceWrong) state.practiceWrong = saved.practiceWrong;
     if (saved.wrongHistory) state.wrongHistory = saved.wrongHistory;
+    if (saved.codeDrafts) state.codeDrafts = saved.codeDrafts;
+    if (saved.checklists) state.checklists = saved.checklists;
   } catch (e) { console.error('loadState failed', e); }
   try {
     if (typeof SM2Engine !== 'undefined') {
@@ -49,7 +53,9 @@ function saveState() {
       bookmarkedIds: [...state.bookmarkedIds],
       completedIds: [...state.completedIds],
       practiceWrong: state.practiceWrong,
-      wrongHistory: state.wrongHistory
+      wrongHistory: state.wrongHistory,
+      codeDrafts: state.codeDrafts,
+      checklists: state.checklists
     }));
   } catch (e) { console.error('saveState failed', e); }
 }
@@ -320,6 +326,41 @@ function toggleCodeAnswer() {
   }
 }
 
+function saveUserCode(questionId) {
+  const textarea = document.getElementById('user-code');
+  if (!textarea) return;
+  state.codeDrafts[questionId] = textarea.value;
+  saveState();
+  alert('草稿已保存');
+}
+
+function clearUserCode(questionId) {
+  const textarea = document.getElementById('user-code');
+  if (!textarea) return;
+  textarea.value = '';
+  delete state.codeDrafts[questionId];
+  saveState();
+}
+
+function toggleChecklistItem(questionId, index) {
+  if (!state.checklists[questionId]) state.checklists[questionId] = {};
+  state.checklists[questionId][index] = !state.checklists[questionId][index];
+  saveState();
+}
+
+function getChecklistState(questionId, index) {
+  return !!(state.checklists && state.checklists[questionId] && state.checklists[questionId][index]);
+}
+
+function restoreCodeDraft(questionId) {
+  const textarea = document.getElementById('user-code');
+  if (!textarea) return;
+  const draft = state.codeDrafts && state.codeDrafts[questionId];
+  if (typeof draft === 'string') {
+    textarea.value = draft;
+  }
+}
+
 function setFilter(f) {
   state.filter = f;
   state.page = 'questions';
@@ -414,12 +455,29 @@ function renderQuestionDetail(q) {
           <div class="code-hint-label">提示</div>
           <pre class="code-block">${q.codeHint}</pre>
         </div>
+        <div class="code-editor">
+          <div class="code-hint-label">在此粘贴你的代码</div>
+          <textarea id="user-code" class="code-textarea" placeholder="// 在此输入你的 Java 代码&#10;// 完成后可自行对照参考答案&#10;&#10;public class Solution {&#10;  public int method() {&#10;    // your code&#10;  }&#10;}" rows="8"></textarea>
+          <div class="code-editor-actions">
+            <button class="secondary-btn" onclick="saveUserCode('${q.id}')">保存草稿</button>
+            <button class="secondary-btn" onclick="clearUserCode('${q.id}')">清空</button>
+          </div>
+        </div>
         <button id="toggle-answer-btn" class="answer-toggle-btn" onclick="toggleCodeAnswer()">显示参考答案</button>
         <div id="answer-text" class="answer-box" style="display: none;">
           <div class="code-hint-label" style="margin-top: var(--space-md);">参考答案</div>
           <pre class="code-block reference">${q.referenceSolution}</pre>
           <div class="code-hint-label" style="margin-top: var(--space-md);">评分要点</div>
           <div class="answer-content">${q.answer}</div>
+          <div class="code-hint-label" style="margin-top: var(--space-md);">自我检查</div>
+          <div class="checklist">
+            ${(q.checklist || []).map((item, i) => `
+              <label class="checklist-item">
+                <input type="checkbox" onchange="toggleChecklistItem('${q.id}', ${i})" ${getChecklistState(q.id, i) ? 'checked' : ''}>
+                <span>${item}</span>
+              </label>
+            `).join('')}
+          </div>
         </div>
       </div>
       ` : `
