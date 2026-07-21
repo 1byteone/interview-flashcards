@@ -1,18 +1,37 @@
 const BANK = window.BANK || [];
 const STORAGE_KEY = 'interview-flashcards-v2';
 
-function report(label) {
+// Global error capture for debugging
+window._appErrors = [];
+window._appErrors.push = function(...args) {
+  Array.prototype.push.call(this, ...args);
   try {
-    console.log('APP_TRACE:', label);
-    var el = document.getElementById('app-trace');
+    var el = document.getElementById('app-errors');
     if (!el) {
       el = document.createElement('div');
-      el.id = 'app-trace';
-      el.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#111;color:#0f0;padding:8px;font:11px monospace;z-index:99999;max-height:30vh;overflow:auto;';
+      el.id = 'app-errors';
+      el.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#111;color:#fff;padding:10px;font:11px monospace;z-index:99999;max-height:30vh;overflow:auto;white-space:pre-wrap;';
       document.body.appendChild(el);
     }
-    el.textContent = 'TRACE: ' + label + ' | ' + new Date().toISOString().slice(11, 19);
+    el.textContent = 'ERRORS:\n' + window._appErrors.join('\n');
   } catch (e) {}
+};
+
+window.onerror = function(msg, url, line) {
+  window._appErrors.push('GLOBAL: ' + msg + ' @ ' + url + ':' + line);
+  return false;
+};
+
+window.addEventListener('error', function(e) {
+  window._appErrors.push('UNCAUGHT: ' + e.message + ' @ ' + (e.filename || '') + ':' + (e.lineno || ''));
+});
+
+window.addEventListener('unhandledrejection', function(e) {
+  window._appErrors.push('REJECTION: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
+});
+
+function report(label) {
+  try { console.log('APP_TRACE:', label); } catch (e) {}
 }
 
 function reportInitError(label, err) {
