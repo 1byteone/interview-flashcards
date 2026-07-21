@@ -1,0 +1,215 @@
+[
+  {
+    "id": "spring-bean-lifecycle",
+    "type": "short",
+    "module": "spring",
+    "difficulty": "medium",
+    "question": "Spring Bean 生命周期完整流程？包含哪些扩展点？",
+    "answer": "1. 实例化 -> 2. 属性填充 -> 3. 初始化前 -> 4. 初始化 -> 5. 初始化后 -> 6. 使用 -> 7. 销毁\n扩展点：\n- InstantiationAwareBeanPostProcessor.postProcessBefore/AfterInstantiation\n- BeanPostProcessor.postProcessBefore/AfterInitialization\n- InitializingBean.afterPropertiesSet / @PostConstruct / init-method\n- DisposableBean.destroy / @PreDestroy / destroy-method\n- BeanFactoryPostProcessor (BeanDefinition 处理)\n- FactoryBean.getObject()\n- SmartInitializingSingleton.afterSingletonsInstantiated",
+    "explanation": "面试高频：BeanPostProcessor vs BeanFactoryPostProcessor 区别、循环依赖三级缓存解决、AOP 代理创建时机（初始化后）。",
+    "tags": [
+      "bean-lifecycle",
+      "beanpostprocessor",
+      "circular-dependency"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 6
+  },
+  {
+    "id": "spring-circular-dependency",
+    "type": "short",
+    "module": "spring",
+    "difficulty": "hard",
+    "question": "Spring 如何解决循环依赖？三级缓存结构？为什么不能解决构造器循环依赖？",
+    "answer": "三级缓存：\n- singletonObjects：成品 Bean\n- earlySingletonObjects：早期暴露的 Bean（属性未填充）\n- singletonFactories：ObjectFactory，用于创建代理对象\n\n流程：A 创建 -> 放入 singletonFactories -> 属性填充需 B -> B 创建 -> 属性填充需 A -> 从 singletonFactories 获取 A 的 ObjectFactory -> getObject() 返回早期引用/代理 -> B 完成 -> A 完成 -> 放入 singletonObjects\n\n构造器循环依赖无法解决：因为构造器执行前 Bean 尚未实例化，无法放入缓存暴露早期引用。只能通过 @Lazy/Setter 注入/重构设计解决。",
+    "explanation": "核心：提前暴露引用 + ObjectFactory 延迟创建代理。三级缓存解决 AOP 代理场景：二级缓存存原始 Bean，三级缓存存工厂，getObject() 时决定返回原始还是代理。",
+    "tags": [
+      "circular-dependency",
+      "three-level-cache",
+      "aop-proxy"
+    ],
+    "prerequisites": [
+      "spring-bean-lifecycle"
+    ],
+    "estimatedMinutes": 8
+  },
+  {
+    "id": "spring-aop-proxy",
+    "type": "choice",
+    "module": "spring",
+    "difficulty": "medium",
+    "question": "Spring AOP 默认使用哪种代理方式？什么条件下会强制使用 CGLIB？",
+    "options": [
+      "JDK 动态代理，目标类实现接口",
+      "CGLIB，目标类实现接口",
+      "JDK 动态代理，目标类未实现接口或 proxy-target-class=true",
+      "CGLIB，目标类未实现接口或 proxy-target-class=true"
+    ],
+    "answer": 3,
+    "explanation": "默认：目标类实现接口用 JDK 代理，否则用 CGLIB。proxy-target-class=true 强制 CGLIB。JDK 代理只能代理接口方法；CGLIB 通过继承子类重写方法，无法代理 final/private/static 方法。Spring Boot 2.0+ 默认 proxy-target-class=true。",
+    "tags": [
+      "aop",
+      "jdk-proxy",
+      "cglib"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 3
+  },
+  {
+    "id": "spring-transactional-propagation",
+    "type": "choice",
+    "module": "spring",
+    "difficulty": "medium",
+    "question": "@Transactional(propagation = Propagation.REQUIRES_NEW) 含义？",
+    "options": [
+      "支持当前事务，无则新建",
+      "挂起当前事务，新建独立事务",
+      "以非事务方式运行，挂起当前事务",
+      "抛出异常，不支持事务"
+    ],
+    "answer": 1,
+    "explanation": "REQUIRES_NEW：挂起当前事务，开启新事务。新事务独立提交/回滚，不影响外层。常用：日志记录、审计、补偿操作。注意：仅 public 方法生效，同类内部调用失效（需注入自身或 AOP 自调用）。",
+    "tags": [
+      "transactional",
+      "propagation",
+      "requires-new"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 3
+  },
+  {
+    "id": "spring-transactional-lost",
+    "type": "short",
+    "module": "spring",
+    "difficulty": "medium",
+    "question": "列举 5 种 @Transactional 失效场景。",
+    "answer": "1. 方法非 public（代理无法拦截）\\n2. 同类内部调用（this.method() 绕过代理）\\n3. 异常被 catch 且未抛出（默认仅回滚 RuntimeException/Error）\\n4. 数据源未配置事务管理器 / 非 Spring 管理的 Bean\\n5. 使用了 final/static/private 方法\\n6. 数据库引擎不支持事务（MyISAM）\\n7. 传播行为设置错误（NOT_SUPPORTED/NEVER）\\n8. @EnableTransactionManagement 缺失",
+    "explanation": "同类调用解决：AopContext.currentProxy() / 注入自己 / 重构到单独类。异常处理：rollbackFor = Exception.class。",
+    "tags": [
+      "transactional",
+      "pitfall",
+      "self-invocation"
+    ],
+    "prerequisites": [
+      "spring-transactional-propagation"
+    ],
+    "estimatedMinutes": 4
+  },
+  {
+    "id": "spring-mvc-request-flow",
+    "type": "short",
+    "module": "spring",
+    "difficulty": "easy",
+    "question": "Spring MVC 请求处理流程：DispatcherServlet -> ？",
+    "answer": "1. DispatcherServlet 接收请求\\n2. HandlerMapping 查找 Handler (Controller 方法)\\n3. HandlerAdapter 适配执行 Handler\\n4. Controller 返回 ModelAndView\\n5. ViewResolver 解析视图\\n6. 视图渲染返回响应\n\n核心组件：HandlerMapping、HandlerAdapter、HandlerInterceptor、ViewResolver、MultipartResolver、LocaleResolver、ThemeResolver、FlashMapManager。",
+    "explanation": "面试常问：Interceptor 拦截点（preHandle/postHandle/afterCompletion）、异常处理 @ControllerAdvice + @ExceptionHandler。",
+    "tags": [
+      "spring-mvc",
+      "dispatcherservlet",
+      "handleradapter"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 4
+  },
+  {
+    "id": "spring-boot-autoconfig",
+    "type": "short",
+    "module": "spring",
+    "difficulty": "medium",
+    "question": "Spring Boot 自动装配原理？@EnableAutoConfiguration -> ？",
+    "answer": "@EnableAutoConfiguration -> @Import(AutoConfigurationImportSelector.class) -> selectImports() -> SpringFactoriesLoader.loadFactoryNames() -> 读取 META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports (SB3) / spring.factories (SB2) -> 按条件 @ConditionalOnClass/OnMissingBean/OnProperty 过滤 -> 注册 BeanDefinition。\n\n核心：条件装配、按需加载、Starter 依赖传递。",
+    "explanation": "面试重点：@Conditional 派生注解、自定义 Starter 编写、自动装配顺序 @AutoConfigureBefore/After/Order。",
+    "tags": [
+      "spring-boot",
+      "autoconfiguration",
+      "conditional"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 5
+  },
+  {
+    "id": "spring-cloud-nacos-config",
+    "type": "code",
+    "module": "spring",
+    "difficulty": "medium",
+    "question": "Spring Cloud Alibaba Nacos 配置中心：实现配置动态刷新。",
+    "answer": "@Configuration\n@RefreshScope\npublic class NacosConfig {\n    @Value(\"${app.timeout:5000}\")\n    private int timeout;\n    \n    public int getTimeout() { return timeout; }\n}\n\n# bootstrap.yml\nspring:\n  cloud:\n    nacos:\n      config:\n        server-addr: localhost:8848\n        file-extension: yaml\n        shared-configs:\n          - data-id: common.yaml\n            refresh: true\n\n# 动态刷新原理：Nacos 客户端长轮询监听配置变更 -> 发布 ApplicationEvent -> @RefreshScope Bean 销毁重建 -> @Value 重新注入",
+    "explanation": "@RefreshScope 原理：代理 Bean，获取时从上下文获取最新实例。配合 @ConfigurationProperties 更优雅。",
+    "tags": [
+      "nacos",
+      "config-center",
+      "refresh-scope"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 6,
+    "testCases": [
+      {
+        "input": "N/A",
+        "expectedOutput": "Manual check",
+        "description": "Architectural"
+      }
+    ]
+  },
+  {
+    "id": "spring-security-filter-chain",
+    "type": "short",
+    "module": "spring",
+    "difficulty": "medium",
+    "question": "Spring Security 过滤器链核心过滤器顺序？OncePerRequestFilter 作用？",
+    "answer": "SecurityContextPersistenceFilter -> UsernamePasswordAuthenticationFilter -> ExceptionTranslationFilter -> FilterSecurityInterceptor\n\nOncePerRequestFilter：保证每次请求只执行一次 doFilterInternal，防止转发/包含请求重复执行。继承它实现自定义过滤器（如 JWT 认证）。",
+    "explanation": "面试：认证流程、授权流程、CSRF、CORS、OAuth2 Resource Server/JWT 整合。",
+    "tags": [
+      "spring-security",
+      "filter-chain",
+      "onceperrequestfilter"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 4
+  },
+  {
+    "id": "spring-event-async",
+    "type": "code",
+    "module": "spring",
+    "difficulty": "medium",
+    "question": "Spring 事件发布：同步/异步/事务绑定。实现订单创建后发送 MQ 消息（事务提交后）。",
+    "answer": "@Component\npublic class OrderService {\n    @Autowired ApplicationEventPublisher publisher;\n    \n    @Transactional\n    public void createOrder(Order order) {\n        orderRepository.save(order);\n        // 事务提交后发布\n        publisher.publishEvent(new OrderCreatedEvent(this, order));\n    }\n}\n\n@Component\npublic class OrderListener {\n    @Async\n    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)\n    public void handle(OrderCreatedEvent event) {\n        mqTemplate.send(\"order.topic\", event.getOrder());\n    }\n}\n\n# 关键：@TransactionalEventListener 绑定事务阶段，@Async 异步执行",
+    "explanation": "TransactionalEventListener phases: BEFORE_COMMIT/AFTER_COMMIT/AFTER_ROLLBACK/AFTER_COMPLETION。避免事务回滚后消息已发送。",
+    "tags": [
+      "spring-event",
+      "transactional-event",
+      "async"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 6,
+    "testCases": [
+      {
+        "input": "N/A",
+        "expectedOutput": "Manual check",
+        "description": "Architectural"
+      }
+    ]
+  },
+  {
+    "id": "spring-conditional-on-missing",
+    "type": "choice",
+    "module": "spring",
+    "difficulty": "medium",
+    "question": "@ConditionalOnMissingBean 作用？",
+    "options": [
+      "当容器中没有指定 Bean 时才装配",
+      "当容器中有指定 Bean 时才装配",
+      "当类路径下没有指定类时才装配",
+      "当配置文件中没有指定属性时才装配"
+    ],
+    "answer": 0,
+    "explanation": "用户自定义 Bean 优先，自动装配作为兜底。配合 @ConditionalOnClass/OnProperty 实现精细控制。",
+    "tags": [
+      "conditional",
+      "autoconfiguration"
+    ],
+    "prerequisites": [
+      "spring-boot-autoconfig"
+    ],
+    "estimatedMinutes": 2
+  }
+]

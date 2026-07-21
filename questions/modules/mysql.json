@@ -1,0 +1,203 @@
+[
+  {
+    "id": "mysql-index-bplus",
+    "type": "short",
+    "module": "mysql",
+    "difficulty": "medium",
+    "question": "MySQL InnoDB 为什么用 B+ 树做索引？相比 B 树/Hash/红黑树优势？",
+    "answer": "B+ 树：非叶子节点只存键，叶子节点存数据 + 双向链表。\n优势：\n1. 范围查询：叶子链表 O(1) 遍历，B 树需中序遍历，Hash 不支持。\n2. 全表扫描：只需遍历叶子链表，B 树需遍历所有节点。\n3. 非叶子节点只存键，单页存更多键 -> 树高更低（通常 3 层存 2000 万），磁盘 IO 少。\n4. 所有查询走到叶子，性能稳定；B 树非叶子也存数据，命中非叶子快但不稳定。\n\nHash 索引：仅等值查询 O(1)，不支持范围/排序/前缀匹配。\n红黑树：内存结构，节点分散，磁盘 IO 不友好。",
+    "explanation": "面试必考：聚簇索引/二级索引回表、覆盖索引、最左前缀原则、索引下推 (ICP)。",
+    "tags": [
+      "bplus-tree",
+      "index",
+      "innodb"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 5
+  },
+  {
+    "id": "mysql-clustered-index",
+    "type": "choice",
+    "module": "mysql",
+    "difficulty": "medium",
+    "question": "InnoDB 聚簇索引特点，错误的是？",
+    "options": [
+      "主键索引即聚簇索引，叶子节点存完整行数据",
+      "二级索引叶子节点存主键值，查询需回表",
+      "表必须有主键，否则 InnoDB 会隐式创建 6 字节 ROW_ID",
+      "聚簇索引树高通常为 3 层，可存千万行数据"
+    ],
+    "answer": 3,
+    "explanation": "3 层 B+ 树（根/分支/叶子）约存 2000 万行（16KB 页、主键 8 字节、指针 6 字节）。千万行通常 2-3 层。选项 D 说法不准确。",
+    "tags": [
+      "clustered-index",
+      "secondary-index",
+      "row-id"
+    ],
+    "prerequisites": [
+      "mysql-index-bplus"
+    ],
+    "estimatedMinutes": 3
+  },
+  {
+    "id": "mysql-mvcc",
+    "type": "short",
+    "module": "mysql",
+    "difficulty": "hard",
+    "question": "InnoDB MVCC 实现原理：版本链、ReadView、一致性读 vs 当前读。",
+    "answer": "版本链：每行隐藏列 DB_TRX_ID(事务ID)、DB_ROLL_PTR(回滚指针)。更新时旧版本经 undo log 串成链。\nReadView：SELECT 时生成，包含：m_ids(活跃事务ID列表)、min_trx_id、max_trx_id、creator_trx_id。\n可见性判断：\n- trx_id < min_trx_id：已提交，可见\\n- trx_id >= max_trx_id：未提交，不可见\\n- min_trx_id <= trx_id < max_trx_id：在 m_ids 中不可见，不在可见\n\n一致性读：普通 SELECT，读 ReadView 可见版本（RC 每次生成，RR 首次生成复用）。\n当前读：SELECT ... LOCK IN SHARE MODE / FOR UPDATE、INSERT/UPDATE/DELETE，读最新版本并加锁。",
+    "explanation": "RR 可重复读靠 ReadView 复用 + Next-Key Lock 解决幻读。RC 每次 SELECT 生成新 ReadView，不可重复读。",
+    "tags": [
+      "mvcc",
+      "readview",
+      "undo-log",
+      "rr-vs-rc"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 8
+  },
+  {
+    "id": "mysql-lock-types",
+    "type": "choice",
+    "module": "mysql",
+    "difficulty": "medium",
+    "question": "InnoDB 行锁类型不包括？",
+    "options": [
+      "Record Lock (记录锁)",
+      "Gap Lock (间隙锁)",
+      "Next-Key Lock (临键锁)",
+      "Page Lock (页面锁)"
+    ],
+    "answer": 3,
+    "explanation": "InnoDB 行锁三种：Record Lock(索引记录)、Gap Lock(索引间隙)、Next-Key Lock(Record+Gap，左开右闭)。Page Lock 是 MyISAM/内存表。意向锁(IX/IS)是表级锁。",
+    "tags": [
+      "row-lock",
+      "gap-lock",
+      "next-key-lock"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 3
+  },
+  {
+    "id": "mysql-deadlock",
+    "type": "short",
+    "module": "mysql",
+    "difficulty": "hard",
+    "question": "MySQL 死锁常见场景？如何排查与避免？",
+    "answer": "场景：\n1. 多事务按不同顺序更新同组记录（A 更新 1->2，B 更新 2->1）\\n2. 索引不命中导致锁升级为表锁/大范围 Next-Key Lock\\n3. Gap Lock 相互等待（RR 隔离级别）\\n\n排查：SHOW ENGINE INNODB STATUS 查看 LATEST DETECTED DEADLOCK。\n避免：\\n- 固定顺序访问表/行\\n- 合理设计索引，避免全表扫描锁升级\\n- RC 隔离级别减少 Gap Lock\\n- 事务尽量短，避免用户交互在事务中\\n- innodb_lock_wait_timeout 设置合理超时",
+    "explanation": "死锁是并发系统必然现象，关键是快速检测回滚 + 业务层重试。InnoDB 采用等待图算法主动检测死锁。",
+    "tags": [
+      "deadlock",
+      "lock-wait",
+      "innodb-status"
+    ],
+    "prerequisites": [
+      "mysql-lock-types"
+    ],
+    "estimatedMinutes": 6
+  },
+  {
+    "id": "mysql-explain",
+    "type": "short",
+    "module": "mysql",
+    "difficulty": "medium",
+    "question": "EXPLAIN 关键列含义：type、key、rows、Extra。如何判断索引生效？",
+    "answer": "type（访问类型，从好到坏）：system > const > eq_ref > ref > range > index > ALL\\nkey：实际使用的索引\\nkey_len：索引长度，推断联合索引用了几列\\nrows：预估扫描行数\\nExtra：Using index(覆盖索引)、Using where(回表过滤)、Using temporary(临时表)、Using filesort(外部排序)、Using index condition(ICP)\\n\n索引生效判断：type 在 ref/range 以上、key 不为 NULL、Extra 无 Using temporary/filesort。",
+    "explanation": "ICP(Index Condition Pushdown)：MySQL 5.6+，存储层直接过滤索引条件，减少回表。",
+    "tags": [
+      "explain",
+      "index-condition-pushdown",
+      "covering-index"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 4
+  },
+  {
+    "id": "mysql-large-pagination",
+    "type": "code",
+    "module": "mysql",
+    "difficulty": "medium",
+    "question": "千万级数据深分页优化：LIMIT 1000000, 10 优化方案。",
+    "answer": "方案 1：子查询延迟关联\nSELECT * FROM t WHERE id >= (SELECT id FROM t ORDER BY id LIMIT 1000000, 1) ORDER BY id LIMIT 10;\n\n方案 2：游标/ID 记录法（前端传 last_id）\nSELECT * FROM t WHERE id > 1000000 ORDER BY id LIMIT 10;\n\n方案 3：覆盖索引 + 子查询\nSELECT * FROM t WHERE id IN (SELECT id FROM t ORDER BY id LIMIT 1000000, 10);\n\n核心：避免扫描 100 万行再丢弃，利用索引定位起始位置。",
+    "explanation": "业务上尽量避免深分页（搜索/滚动加载替代翻页）。",
+    "tags": [
+      "pagination",
+      "deep-paging",
+      "optimization"
+    ],
+    "prerequisites": [
+      "mysql-explain"
+    ],
+    "estimatedMinutes": 5,
+    "testCases": [
+      {
+        "input": "N/A",
+        "expectedOutput": "Manual check",
+        "description": "Architectural"
+      }
+    ]
+  },
+  {
+    "id": "mysql-n-plus-one",
+    "type": "choice",
+    "module": "mysql",
+    "difficulty": "medium",
+    "question": "什么是 N+1 查询问题？典型场景？",
+    "options": [
+      "1 次查询主表，N 次查询关联表",
+      "N 次查询主表，1 次查询关联表",
+      "N+1 个事务并发",
+      "连接池耗尽"
+    ],
+    "answer": 0,
+    "explanation": "ORM 框架懒加载典型问题：查用户列表(1) -> 遍历查每个用户订单(N)。解决：JOIN 查询 / 批量加载 / EntityGraph / @EntityGraph / fetch join。",
+    "tags": [
+      "n-plus-one",
+      "orm",
+      "lazy-loading"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 3
+  },
+  {
+    "id": "mysql-sharding",
+    "type": "short",
+    "module": "mysql",
+    "difficulty": "hard",
+    "question": "分库分表策略：水平拆分算法（范围/Hash/一致性Hash/雪花ID）、分布式事务、全局唯一ID。",
+    "answer": "拆分算法：\\n1. 范围分片：按时间/ID 范围，易扩容，但热点数据倾斜\\n2. Hash 取模：均匀，扩容需迁移数据（一致性 Hash 解决）\\n3. 一致性 Hash：环形结构，虚拟节点减少倾斜，扩容仅迁移部分\\n4. 雪花 ID：64 位 (1bit符号+41bit时间+10bit机器+12bit序列)，趋势递增利于 B+ 树\\n\\n分布式事务：Seata AT 模式(代理数据源+全局锁)、TCC(补偿)、Saga(编排)\\n\\n全局 ID：雪花算法 / Leaf(美团) / TinyID(滴滴) / 数据库号段模式",
+    "explanation": "分库分表引入复杂度：跨库 JOIN、分页排序、分布式事务、全局 ID。业务未到单表 2000 万/库 5000 万不建议拆分。",
+    "tags": [
+      "sharding",
+      "consistent-hash",
+      "snowflake",
+      "seata"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 8
+  },
+  {
+    "id": "mysql-undo-log",
+    "type": "choice",
+    "module": "mysql",
+    "difficulty": "medium",
+    "question": "Undo Log 两大用途？",
+    "options": [
+      "事务回滚 + MVCC 版本链",
+      "事务提交 + 重做日志",
+      "崩溃恢复 + 检查点",
+      "二阶段提交 + XA 事务"
+    ],
+    "answer": 0,
+    "explanation": "Undo Log：逻辑日志，记录反向操作。1) 事务回滚时反向执行；2) MVCC 读历史版本。Redo Log：物理日志，WAL 机制保证持久性。",
+    "tags": [
+      "undo-log",
+      "mvcc",
+      "rollback"
+    ],
+    "prerequisites": [
+      "mysql-mvcc"
+    ],
+    "estimatedMinutes": 2
+  }
+]

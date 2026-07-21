@@ -1,0 +1,195 @@
+[
+  {
+    "id": "jvm-memory-model",
+    "type": "choice",
+    "module": "jvm",
+    "difficulty": "easy",
+    "question": "JVM 运行时数据区中，线程私有的区域有哪些？",
+    "options": [
+      "堆、方法区",
+      "程序计数器、虚拟机栈、本地方法栈",
+      "堆、虚拟机栈",
+      "方法区、运行时常量池"
+    ],
+    "answer": 1,
+    "explanation": "线程私有：程序计数器、虚拟机栈、本地方法栈。线程共享：堆、方法区（元空间）、运行时常量池。",
+    "tags": [
+      "memory-model",
+      "thread-private"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 2
+  },
+  {
+    "id": "jvm-oom-scenarios",
+    "type": "short",
+    "module": "jvm",
+    "difficulty": "medium",
+    "question": "列举 5 种常见 OOM 场景及排查思路。",
+    "answer": "1. Java Heap OOM：-Xms/-Xmx 过小、对象泄漏 -> MAT 分析 dominator_tree。\n2. Metaspace OOM：类加载过多、动态代理生成类 -> -XX:MaxMetaspaceSize、排查 CGlib/动态代理。\n3. StackOverflowError：递归过深、循环调用 -> -Xss 增大、检查调用栈。\n4. Direct Memory OOM：NIO ByteBuffer.allocateDirect、Netty 泄漏 -> -XX:MaxDirectMemorySize、排查 Cleaner。\n5. GC Overhead Limit Exceeded：堆太小、对象存活率高 -> 调大堆、优化对象生命周期。",
+    "explanation": "生产排查：jstat -gcutil 观察 GC 频率 -> jmap -histo:live 看对象分布 -> MAT 深度分析。Arthas dashboard 实时观测。",
+    "tags": [
+      "oom",
+      "troubleshooting",
+      "mat"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 5
+  },
+  {
+    "id": "jvm-gc-generational",
+    "type": "short",
+    "module": "jvm",
+    "difficulty": "medium",
+    "question": "为什么要分代收集？新生代/老年代特点？常用收集器组合？",
+    "answer": "分代假说：绝大多数对象朝生夕灭（新生代），少量对象长期存活（老年代）。\n新生代：Eden + S0 + S1，Minor GC 频繁快，复制算法。\n老年代：Major/Full GC 耗时长，标记-整理/标记-清除。\n常用组合：Parallel Scavenge + Parallel Old（吞吐优先）；CMS + ParNew（低延迟，JDK 14 移除）；G1（区域化、可预测停顿，JDK 9+ 默认）；ZGC/Shenandoah（亚毫秒级，大内存）。",
+    "explanation": "面试必考：G1 Region/Remembered Set/SATB；ZGC 着色指针/读屏障；CMS 并发标记/重标记/预清理。",
+    "tags": [
+      "generational-gc",
+      "g1",
+      "zgc",
+      "cms"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 6
+  },
+  {
+    "id": "jvm-g1-detail",
+    "type": "choice",
+    "module": "jvm",
+    "difficulty": "hard",
+    "question": "G1 垃圾收集器的 Remembered Set (RSet) 作用是？",
+    "options": [
+      "记录每个 Region 的对象大小",
+      "记录跨 Region 的引用关系，避免全堆扫描",
+      "记录 GC 根节点",
+      "记录对象年龄"
+    ],
+    "answer": 1,
+    "explanation": "RSet 是反向指针表：每个 Region 维护一个 RSet，记录其他 Region 指向该 Region 的引用（卡表实现）。Young GC 只需扫描 Young Region 的 RSet，无需扫描全老年代，实现增量收集。",
+    "tags": [
+      "g1",
+      "remembered-set",
+      "card-table"
+    ],
+    "prerequisites": [
+      "jvm-gc-generational"
+    ],
+    "estimatedMinutes": 4
+  },
+  {
+    "id": "jvm-class-loading",
+    "type": "short",
+    "module": "jvm",
+    "difficulty": "medium",
+    "question": "类加载 5 个阶段？双亲委派模型？打破双亲委派场景？",
+    "answer": "加载 -> 验证 -> 准备 -> 解析 -> 初始化。\n双亲委派：子类加载器收到请求，先委派父加载器，父无法加载才自己加载。\n打破场景：1. JDK 9+ 模块化；2. 线程上下文类加载器；3. 热部署/OSGi；4. SPI（JDBC DriverManager、加密提供者）；5. 自定义类加载器重写 loadClass。",
+    "explanation": "双亲委派保证核心类安全、避免重复加载。SPI 依赖 TCCL 反向委派。",
+    "tags": [
+      "class-loading",
+      "parent-delegation",
+      "spi"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 5
+  },
+  {
+    "id": "jvm-stringtable-jdk7",
+    "type": "choice",
+    "module": "jvm",
+    "difficulty": "medium",
+    "question": "JDK 7 将字符串常量池从永久代移至堆的主要原因？",
+    "options": [
+      "提高字符串访问速度",
+      "避免 PermGen OOM，便于调优",
+      "支持字符串去重",
+      "简化 GC 实现"
+    ],
+    "answer": 1,
+    "explanation": "PermGen 大小固定且难调优，intern 大量字符串易 OOM。移至堆后受 -Xmx 统一管理，且可被 GC 回收。JDK 8 移除 PermGen，引入 Metaspace（元空间，本地内存）。",
+    "tags": [
+      "string-table",
+      "permgen",
+      "metaspace"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 3
+  },
+  {
+    "id": "jvm-safepoint",
+    "type": "short",
+    "module": "jvm",
+    "difficulty": "hard",
+    "question": "什么是 Safepoint？哪些操作需要 Safepoint？如何排查 Safepoint 过长？",
+    "answer": "Safepoint：所有 Java 线程阻塞、处于可分析状态（OopMap 准确）的点。JVM 只有在 Safepoint 才能进行 GC、偏向锁撤销、代码反优化、线程Dump、类重定义。\n触发：-XX:+PrintSafepointStatistics -XX:PrintSafepointStatisticsCount=1\n排查：-XX:+PrintGCApplicationStoppedTime 观察停顿；Arthas safepoint 查看阻塞原因；常见：大对象分配、偏向锁撤销、JNI 临界区、显式 GC。",
+    "explanation": "Safepoint 过长会导致 STW 时间不可控。生产环境建议开启 Safepoint 日志监控。",
+    "tags": [
+      "safepoint",
+      "stw",
+      "diagnosis"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 6
+  },
+  {
+    "id": "jvm-arthas-usage",
+    "type": "code",
+    "module": "jvm",
+    "difficulty": "medium",
+    "question": "使用 Arthas 排查 CPU 飙高：thread -n 5 找热点线程 -> jad 反编译 -> trace 方法耗时。",
+    "answer": "# 1. 找 CPU 最高的线程\nthread -n 5\n# 2. 反编译可疑类\njad com.example.Demo\n# 3. 方法耗时统计\ntrace com.example.Demo heavyMethod\n# 4. 观察方法参数/返回值\nwatch com.example.Demo heavyMethod \"{params,returnObj}\" -x 2\n# 5. 火焰图\nprofiler start\nsleep 60\nprofiler stop -o /tmp/flame.html",
+    "explanation": "Arthas 是阿里开源 Java 诊断神器，无需重启、无侵入。面试加分项：熟练用 Arthas 定位线上问题。",
+    "tags": [
+      "arthas",
+      "diagnosis",
+      "cpu"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 5,
+    "testCases": [
+      {
+        "input": "N/A",
+        "expectedOutput": "Manual check",
+        "description": "Architectural"
+      }
+    ]
+  },
+  {
+    "id": "jvm-jit-optimization",
+    "type": "short",
+    "module": "jvm",
+    "difficulty": "hard",
+    "question": "JIT 编译优化：逃逸分析、标量替换、锁消除、锁粗化、方法内联。各自原理？",
+    "answer": "逃逸分析：判断对象作用域，不逃逸则栈上分配/标量替换/锁消除。\n标量替换：将对象拆解为局部变量，减少堆分配。\n锁消除：检测到锁对象只被单线程访问，消除同步。\n锁粗化：连续对同一对象加锁/解锁，扩大锁范围减少操作。\n方法内联：将小方法调用直接展开，消除调用开销，便于进一步优化。\n\n参数：-XX:+DoEscapeAnalysis、-XX:+EliminateLocks、-XX:+Inline。",
+    "explanation": "这些优化是 JIT 运行时动态进行的，解释了为什么预热后性能提升巨大。",
+    "tags": [
+      "jit",
+      "escape-analysis",
+      "inlining"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 8
+  },
+  {
+    "id": "jvm-direct-memory",
+    "type": "choice",
+    "module": "jvm",
+    "difficulty": "medium",
+    "question": "DirectByteBuffer 分配的直接内存，何时释放？",
+    "options": [
+      "显式调用 free()",
+      "GC 时由 Cleaner 释放",
+      "JVM 退出时释放",
+      "ByteBuffer 实例被 GC 时立即释放"
+    ],
+    "answer": 1,
+    "explanation": "DirectByteBuffer 持有 Cleaner（PhantomReference），关联 DirectBuffer 释放逻辑。ByteBuffer 对象被 GC -> ReferenceHandler 线程处理 PhantomReference -> 调用 Cleaner.clean() 释放直接内存。若不及时 GC，直接内存可能耗尽。可用 -XX:MaxDirectMemorySize 限制。",
+    "tags": [
+      "direct-memory",
+      "cleaner",
+      "phantom-reference"
+    ],
+    "prerequisites": [],
+    "estimatedMinutes": 4
+  }
+]

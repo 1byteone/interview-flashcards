@@ -1,5 +1,4 @@
 const BANK = [
-  {
     id: 'j01',
     topic: 'Java 基础',
     difficulty: '简单',
