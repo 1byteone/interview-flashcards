@@ -1005,13 +1005,21 @@ function startWrongPractice() {
 }
 
 function init() {
+  report('init start');
+  const app = document.getElementById('app');
+  if (!app) return;
+  app.innerHTML = '<h1>DEBUG: init() executed successfully</h1>';
   if (typeof BANK === 'undefined') {
+    report('BANK missing, retry');
     setTimeout(init, 50);
     return;
   }
+  report('BANK loaded, len=' + BANK.length);
+  app.innerHTML = '<h1>DEBUG: init() executed successfully, BANK=' + BANK.length + '</h1>';
   loadState();
   handleHashChange();
   window.addEventListener('hashchange', handleHashChange);
+  report('init complete');
 }
 
 window.navigateTo = navigateTo;
