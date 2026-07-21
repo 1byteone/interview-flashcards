@@ -44,10 +44,17 @@
  <script src="algo/sm2.js"></script>
  <script src="app.js"></script>
  <script>
+ window.appRuntimeError = null;
+ window.onerror = function(msg, url, line) {
+   window.appRuntimeError = msg + ' @ ' + url + ':' + line;
+   console.error('GLOBAL ERROR:', msg, url, line);
+   return false;
+ };
  (function() {
    try {
      if (typeof BANK === 'undefined' || typeof render !== 'function') {
-       throw new Error('app.js failed to initialize: BANK=' + typeof BANK + ', render=' + typeof render);
+       var errMsg = 'app.js failed to initialize: BANK=' + typeof BANK + ', render=' + typeof render + ', error=' + (window.appRuntimeError || 'none');
+       throw new Error(errMsg);
      }
    } catch (e) {
      var app = document.getElementById('app');
@@ -62,5 +69,6 @@
    }
  })();
  </script>
+</body>
 </body>
 </html>

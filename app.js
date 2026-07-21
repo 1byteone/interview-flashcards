@@ -34,7 +34,6 @@ const state = {
   checklists: {}
 };
 window.state = state;
-window.navigateTo = navigateTo;
 
 function loadState() {
   try {
@@ -976,6 +975,8 @@ function init() {
   handleHashChange();
   window.addEventListener('hashchange', handleHashChange);
 }
+
+window.navigateTo = navigateTo;
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);
