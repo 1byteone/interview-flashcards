@@ -24,6 +24,8 @@ const state = {
   codeDrafts: {},
   checklists: {}
 };
+window.state = state;
+window.navigateTo = navigateTo;
 
 function loadState() {
   try {
