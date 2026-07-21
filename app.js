@@ -1,6 +1,10 @@
 const BANK = window.BANK || [];
 const STORAGE_KEY = 'interview-flashcards-v2';
 
+function report(label) {
+  try { console.log('APP_TRACE:', label); } catch (e) {}
+}
+
 function reportInitError(label, err) {
   try {
     var el = document.createElement('pre');
@@ -10,6 +14,7 @@ function reportInitError(label, err) {
   } catch (e) {}
 }
 
+report('start');
 const state = {
   page: 'home',
   filter: 'all',
@@ -787,6 +792,7 @@ function renderReviewResult() {
 }
 
 function render() {
+  report('render start');
   const app = document.getElementById('app');
   if (!app) return;
   let content = '';
@@ -803,9 +809,12 @@ function render() {
     case 'review-result': content = renderReviewResult(); break;
     default: content = renderHome();
   }
+  report('render set innerHTML len=' + (content||'').length);
   app.innerHTML = content;
+  report('render after innerHTML');
   updateNav();
   bindEvents();
+  report('render end');
 }
 
 function bindEvents() {
